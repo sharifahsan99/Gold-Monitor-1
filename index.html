@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Favicon & Site Icons -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/aistudio/Glossy_Gold_and_Black_3D_G_Emblem_2f3e3a8a.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+    <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script>
+      (function() {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Preconnect & Resource Hints for Core Web Vitals -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="google5eeec1bcd714ee31" />
+    
+    <!-- Sitemap Link, ARD Manifest & Robots Default -->
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://goldmonitor.org/sitemap.xml" />
+    <link rel="ard" type="application/json" href="/.well-known/ard.json" />
+    <link rel="canonical" href="https://goldmonitor.org/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <title>GoldMonitor.org | Live 22K 24K Gold Prices Today, BAJUS Rates & Global Bullion</title>
+    <meta name="description" content="Check today's live 24K, 22K, 21K & 18K gold prices across Bangladesh, India, UAE, Saudi Arabia, USA & 60+ countries. Real-time bullion rates, charts & purity calculator." />
+    
+    <!-- Open Graph & Twitter Cards Defaults -->
+    <meta property="og:site_name" content="GoldMonitor" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GoldMonitor.org | Global Gold Prices & Precious Metals Intelligence" />
+    <meta property="og:description" content="Check today's live 24K, 22K, 21K & 18K gold rates per gram, tola, vori & ounce across Bangladesh (BAJUS), India, USA, UAE, Saudi Arabia & 60+ countries." />
+    <meta property="og:image" content="https://goldmonitor.org/gold-monitor-logo.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GoldMonitor.org Official Logo - Live Gold Prices & Global Markets" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://goldmonitor.org/gold-monitor-logo.jpg" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Geist:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-body-md antialiased transition-colors duration-200 min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

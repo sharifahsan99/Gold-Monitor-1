@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    { "source": "/gold-news", "destination": "/news", "permanent": true },
+    { "source": "/gold-news/", "destination": "/news", "permanent": true },
+    { "source": "/gold-calculator", "destination": "/calculator", "permanent": true },
+    { "source": "/gold-calculator/", "destination": "/calculator", "permanent": true },
+    { "source": "/uk-gold-price", "destination": "/united-kingdom-gold-price", "permanent": true },
+    { "source": "/uk-gold-price/", "destination": "/united-kingdom-gold-price", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

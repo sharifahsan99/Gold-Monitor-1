@@ -1,0 +1,1064 @@
+{
+  "US": {
+    "code": "US",
+    "name": "United States",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 119.64,
+      "22k": 109.67,
+      "21k": 104.69,
+      "18k": 89.73,
+      "silver": 1.32,
+      "changePct": "-0.20%",
+      "isUp": false
+    }
+  },
+  "AE": {
+    "code": "AE",
+    "name": "UAE",
+    "currencyCode": "AED",
+    "currencySymbol": "AED ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 439.43,
+      "22k": 402.81,
+      "21k": 384.5,
+      "18k": 329.57,
+      "silver": 4.85,
+      "changePct": "-0.28%",
+      "isUp": false
+    }
+  },
+  "SA": {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "currencyCode": "SAR",
+    "currencySymbol": "SAR ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 449.06,
+      "22k": 411.64,
+      "21k": 392.93,
+      "18k": 336.8,
+      "silver": 4.95,
+      "changePct": "-8.66%",
+      "isUp": false
+    }
+  },
+  "GB": {
+    "code": "GB",
+    "name": "United Kingdom",
+    "currencyCode": "GBP",
+    "currencySymbol": "£",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 92.6,
+      "22k": 84.88,
+      "21k": 81.02,
+      "18k": 69.45,
+      "silver": 1.04,
+      "changePct": "+1.75%",
+      "isUp": true
+    }
+  },
+  "CA": {
+    "code": "CA",
+    "name": "Canada",
+    "currencyCode": "CAD",
+    "currencySymbol": "CAD $",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 172,
+      "22k": 157.67,
+      "21k": 150.5,
+      "18k": 129,
+      "silver": 1.85,
+      "changePct": "+0.09%",
+      "isUp": true
+    }
+  },
+  "AU": {
+    "code": "AU",
+    "name": "Australia",
+    "currencyCode": "AUD",
+    "currencySymbol": "A$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 183.37,
+      "22k": 168.09,
+      "21k": 160.45,
+      "18k": 137.53,
+      "silver": 2.05,
+      "changePct": "+1.44%",
+      "isUp": true
+    }
+  },
+  "SG": {
+    "code": "SG",
+    "name": "Singapore",
+    "currencyCode": "SGD",
+    "currencySymbol": "S$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 140.22,
+      "22k": 128.53,
+      "21k": 122.69,
+      "18k": 105.16,
+      "silver": 1.8,
+      "changePct": "+0.01%",
+      "isUp": true
+    }
+  },
+  "MY": {
+    "code": "MY",
+    "name": "Malaysia",
+    "currencyCode": "MYR",
+    "currencySymbol": "RM ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 499.25,
+      "22k": 457.65,
+      "21k": 436.84,
+      "18k": 374.44,
+      "silver": 6.3,
+      "changePct": "-8.39%",
+      "isUp": false
+    }
+  },
+  "PK": {
+    "code": "PK",
+    "name": "Pakistan",
+    "currencyCode": "PKR",
+    "currencySymbol": "Rs ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 33064,
+      "22k": 30308.67,
+      "21k": 28931,
+      "18k": 24798,
+      "silver": 341.89,
+      "changePct": "-92.27%",
+      "isUp": false
+    }
+  },
+  "QA": {
+    "code": "QA",
+    "name": "Qatar",
+    "currencyCode": "QAR",
+    "currencySymbol": "QAR ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 437.05,
+      "22k": 400.63,
+      "21k": 382.42,
+      "18k": 327.79,
+      "silver": 4.81,
+      "changePct": "-8.75%",
+      "isUp": false
+    }
+  },
+  "KW": {
+    "code": "KW",
+    "name": "Kuwait",
+    "currencyCode": "KWD",
+    "currencySymbol": "KWD ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 37.03,
+      "22k": 33.94,
+      "21k": 32.4,
+      "18k": 27.77,
+      "silver": 0.4,
+      "changePct": "-8.88%",
+      "isUp": false
+    }
+  },
+  "OM": {
+    "code": "OM",
+    "name": "Oman",
+    "currencyCode": "OMR",
+    "currencySymbol": "OMR ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 48.3,
+      "22k": 44.27,
+      "21k": 42.26,
+      "18k": 36.22,
+      "silver": 0.51,
+      "changePct": "-6.67%",
+      "isUp": false
+    }
+  },
+  "BH": {
+    "code": "BH",
+    "name": "Bahrain",
+    "currencyCode": "BHD",
+    "currencySymbol": "BHD ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 45.24,
+      "22k": 41.47,
+      "21k": 39.59,
+      "18k": 33.93,
+      "silver": 0.5,
+      "changePct": "+0.98%",
+      "isUp": true
+    }
+  },
+  "JP": {
+    "code": "JP",
+    "name": "Japan",
+    "currencyCode": "JPY",
+    "currencySymbol": "¥",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 19306,
+      "22k": 17697.17,
+      "21k": 16892.75,
+      "18k": 14479.5,
+      "silver": 208.02,
+      "changePct": "-6.89%",
+      "isUp": false
+    }
+  },
+  "AF": {
+    "code": "AF",
+    "name": "Afghanistan",
+    "currencyCode": "AFN",
+    "currencySymbol": "؋",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 7894,
+      "22k": 7236.17,
+      "21k": 6907.25,
+      "18k": 5920.5,
+      "silver": 64.04,
+      "changePct": "-1.51%",
+      "isUp": false
+    }
+  },
+  "TR": {
+    "code": "TR",
+    "name": "Turkey",
+    "currencyCode": "TRY",
+    "currencySymbol": "₺",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 6033,
+      "22k": 5530.25,
+      "21k": 5278.88,
+      "18k": 4524.75,
+      "silver": 30.26,
+      "changePct": "-7.59%",
+      "isUp": false
+    }
+  },
+  "TH": {
+    "code": "TH",
+    "name": "Thailand",
+    "currencyCode": "THB",
+    "currencySymbol": "฿",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 4070,
+      "22k": 3730.83,
+      "21k": 3561.25,
+      "18k": 3052.5,
+      "silver": 32.91,
+      "changePct": "-7.46%",
+      "isUp": false
+    }
+  },
+  "SK": {
+    "code": "SK",
+    "name": "Slovakia",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 112.75,
+      "22k": 103.35,
+      "21k": 98.66,
+      "18k": 84.56,
+      "silver": 0.84,
+      "changePct": "-3.89%",
+      "isUp": false
+    }
+  },
+  "DK": {
+    "code": "DK",
+    "name": "Denmark",
+    "currencyCode": "DKK",
+    "currencySymbol": "kr ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 831.47,
+      "22k": 762.18,
+      "21k": 727.54,
+      "18k": 623.6,
+      "silver": 6.27,
+      "changePct": "+2.15%",
+      "isUp": true
+    }
+  },
+  "DE": {
+    "code": "DE",
+    "name": "Germany",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.94,
+      "22k": 101.69,
+      "21k": 97.07,
+      "18k": 83.2,
+      "silver": 0.85,
+      "changePct": "+2.03%",
+      "isUp": true
+    }
+  },
+  "IN": {
+    "code": "IN",
+    "name": "India",
+    "currencyCode": "INR",
+    "currencySymbol": "₹",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 11072,
+      "22k": 10149.33,
+      "21k": 9688,
+      "18k": 8304,
+      "silver": 182.5,
+      "changePct": "-13.84%",
+      "isUp": false
+    }
+  },
+  "BD": {
+    "code": "BD",
+    "name": "Bangladesh",
+    "currencyCode": "BDT",
+    "currencySymbol": "৳",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 19096.36,
+      "22k": 17505,
+      "21k": 16709.32,
+      "18k": 14322.27,
+      "silver": 304,
+      "changePct": "-10.02%",
+      "isUp": false
+    }
+  },
+  "ZW": {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 4035.8,
+      "22k": 3699.48,
+      "21k": 3531.33,
+      "18k": 3026.85,
+      "silver": 1,
+      "changePct": "-8.27%",
+      "isUp": false
+    }
+  },
+  "UA": {
+    "code": "UA",
+    "name": "Ukraine",
+    "currencyCode": "UAH",
+    "currencySymbol": "₴",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 5421.96,
+      "22k": 4970.13,
+      "21k": 4744.22,
+      "18k": 4066.47,
+      "silver": 1,
+      "changePct": "-14.03%",
+      "isUp": false
+    }
+  },
+  "VN": {
+    "code": "VN",
+    "name": "Vietnam",
+    "currencyCode": "VND",
+    "currencySymbol": "₫",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 3062445,
+      "22k": 2807241.25,
+      "21k": 2679639.38,
+      "18k": 2296833.75,
+      "silver": 1,
+      "changePct": "-100.00%",
+      "isUp": false
+    }
+  },
+  "SE": {
+    "code": "SE",
+    "name": "Sweden",
+    "currencyCode": "SEK",
+    "currencySymbol": "kr ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 13391260.52,
+      "22k": 12275322.14,
+      "21k": 11717352.96,
+      "18k": 10043445.39,
+      "silver": 1,
+      "changePct": "+999994.14%",
+      "isUp": true
+    }
+  },
+  "DZ": {
+    "code": "DZ",
+    "name": "Algeria",
+    "currencyCode": "DZD",
+    "currencySymbol": "DA ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 16377,
+      "22k": 15012.25,
+      "21k": 14329.88,
+      "18k": 12282.75,
+      "silver": 1,
+      "changePct": "+0.48%",
+      "isUp": true
+    }
+  },
+  "AR": {
+    "code": "AR",
+    "name": "Argentina",
+    "currencyCode": "ARS",
+    "currencySymbol": "ARS$ ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 195010,
+      "22k": 178759.17,
+      "21k": 170633.75,
+      "18k": 146257.5,
+      "silver": 1,
+      "changePct": "-0.00%",
+      "isUp": false
+    }
+  },
+  "BW": {
+    "code": "BW",
+    "name": "Botswana",
+    "currencyCode": "BWP",
+    "currencySymbol": "P ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 1724.41,
+      "22k": 1580.71,
+      "21k": 1508.86,
+      "18k": 1293.31,
+      "silver": 1,
+      "changePct": "-6.89%",
+      "isUp": false
+    }
+  },
+  "KH": {
+    "code": "KH",
+    "name": "Cambodia",
+    "currencyCode": "KHR",
+    "currencySymbol": "៛",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 488200,
+      "22k": 447516.67,
+      "21k": 427175,
+      "18k": 366150,
+      "silver": 1,
+      "changePct": "-0.81%",
+      "isUp": false
+    }
+  },
+  "CY": {
+    "code": "CY",
+    "name": "Cyprus",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.12,
+      "22k": 100.94,
+      "21k": 96.36,
+      "18k": 82.59,
+      "silver": 1,
+      "changePct": "-0.40%",
+      "isUp": false
+    }
+  },
+  "CZ": {
+    "code": "CZ",
+    "name": "Czechia",
+    "currencyCode": "CZK",
+    "currencySymbol": "Kč ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 2716.77,
+      "22k": 2490.37,
+      "21k": 2377.17,
+      "18k": 2037.58,
+      "silver": 1,
+      "changePct": "+0.96%",
+      "isUp": true
+    }
+  },
+  "EC": {
+    "code": "EC",
+    "name": "Ecuador",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 117.53,
+      "22k": 107.74,
+      "21k": 102.84,
+      "18k": 88.15,
+      "silver": 1,
+      "changePct": "-63.85%",
+      "isUp": false
+    }
+  },
+  "FR": {
+    "code": "FR",
+    "name": "France",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.36,
+      "22k": 101.16,
+      "21k": 96.56,
+      "18k": 82.77,
+      "silver": 1,
+      "changePct": "+1.41%",
+      "isUp": true
+    }
+  },
+  "HK": {
+    "code": "HK",
+    "name": "Hong Kong",
+    "currencyCode": "HKD",
+    "currencySymbol": "HK$ ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 936,
+      "22k": 858,
+      "21k": 819,
+      "18k": 702,
+      "silver": 1,
+      "changePct": "-0.43%",
+      "isUp": false
+    }
+  },
+  "ID": {
+    "code": "ID",
+    "name": "Indonesia",
+    "currencyCode": "IDR",
+    "currencySymbol": "Rp ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 2206000,
+      "22k": 2022166.67,
+      "21k": 1930250,
+      "18k": 1654500,
+      "silver": 1,
+      "changePct": "+2.13%",
+      "isUp": true
+    }
+  },
+  "IE": {
+    "code": "IE",
+    "name": "Ireland",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 112.75,
+      "22k": 103.35,
+      "21k": 98.66,
+      "18k": 84.56,
+      "silver": 1,
+      "changePct": "-96.90%",
+      "isUp": false
+    }
+  },
+  "IL": {
+    "code": "IL",
+    "name": "Israel",
+    "currencyCode": "ILS",
+    "currencySymbol": "₪",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 398.16,
+      "22k": 364.98,
+      "21k": 348.39,
+      "18k": 298.62,
+      "silver": 1,
+      "changePct": "-4.39%",
+      "isUp": false
+    }
+  },
+  "IT": {
+    "code": "IT",
+    "name": "Italy",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.94,
+      "22k": 101.69,
+      "21k": 97.07,
+      "18k": 83.2,
+      "silver": 1,
+      "changePct": "-4.59%",
+      "isUp": false
+    }
+  },
+  "JO": {
+    "code": "JO",
+    "name": "Jordan",
+    "currencyCode": "JOD",
+    "currencySymbol": "JD ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 84.82,
+      "22k": 77.75,
+      "21k": 74.22,
+      "18k": 63.61,
+      "silver": 1,
+      "changePct": "-9.15%",
+      "isUp": false
+    }
+  },
+  "KE": {
+    "code": "KE",
+    "name": "Kenya",
+    "currencyCode": "KES",
+    "currencySymbol": "KSh ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 15612,
+      "22k": 14311,
+      "21k": 13660.5,
+      "18k": 11709,
+      "silver": 1,
+      "changePct": "-8.18%",
+      "isUp": false
+    }
+  },
+  "LB": {
+    "code": "LB",
+    "name": "Lebanon",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 10737113,
+      "22k": 9842353.58,
+      "21k": 9394973.88,
+      "18k": 8052834.75,
+      "silver": 1,
+      "changePct": "-9.01%",
+      "isUp": false
+    }
+  },
+  "LY": {
+    "code": "LY",
+    "name": "Libya",
+    "currencyCode": "LYD",
+    "currencySymbol": "LD ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 775,
+      "22k": 710.42,
+      "21k": 678.13,
+      "18k": 581.25,
+      "silver": 1,
+      "changePct": "-7.90%",
+      "isUp": false
+    }
+  },
+  "LU": {
+    "code": "LU",
+    "name": "Luxembourg",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.94,
+      "22k": 101.69,
+      "21k": 97.07,
+      "18k": 83.2,
+      "silver": 1,
+      "changePct": "+631.94%",
+      "isUp": true
+    }
+  },
+  "MV": {
+    "code": "MV",
+    "name": "Maldives",
+    "currencyCode": "MVR",
+    "currencySymbol": "Rf ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 1854,
+      "22k": 1699.5,
+      "21k": 1622.25,
+      "18k": 1390.5,
+      "silver": 1,
+      "changePct": "-8.31%",
+      "isUp": false
+    }
+  },
+  "MX": {
+    "code": "MX",
+    "name": "Mexico",
+    "currencyCode": "MXN",
+    "currencySymbol": "Mex$ ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 2392,
+      "22k": 2192.67,
+      "21k": 2093,
+      "18k": 1794,
+      "silver": 1,
+      "changePct": "-0.03%",
+      "isUp": false
+    }
+  },
+  "MA": {
+    "code": "MA",
+    "name": "Morocco",
+    "currencyCode": "MAD",
+    "currencySymbol": "MAD ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 1224.07,
+      "22k": 1122.06,
+      "21k": 1071.06,
+      "18k": 918.05,
+      "silver": 1,
+      "changePct": "-8.54%",
+      "isUp": false
+    }
+  },
+  "NA": {
+    "code": "NA",
+    "name": "Namibia",
+    "currencyCode": "NAD",
+    "currencySymbol": "N$ ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 2105.39,
+      "22k": 1929.94,
+      "21k": 1842.22,
+      "18k": 1579.04,
+      "silver": 1,
+      "changePct": "+1510.12%",
+      "isUp": true
+    }
+  },
+  "NL": {
+    "code": "NL",
+    "name": "Netherlands",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.35,
+      "22k": 101.15,
+      "21k": 96.56,
+      "18k": 82.76,
+      "silver": 1,
+      "changePct": "-5.10%",
+      "isUp": false
+    }
+  },
+  "NZ": {
+    "code": "NZ",
+    "name": "New Zealand",
+    "currencyCode": "NZD",
+    "currencySymbol": "NZ$ ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 222.25,
+      "22k": 203.73,
+      "21k": 194.47,
+      "18k": 166.69,
+      "silver": 1,
+      "changePct": "+0.05%",
+      "isUp": true
+    }
+  },
+  "NO": {
+    "code": "NO",
+    "name": "Norway",
+    "currencyCode": "NOK",
+    "currencySymbol": "kr ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 1201.4,
+      "22k": 1101.28,
+      "21k": 1051.23,
+      "18k": 901.05,
+      "silver": 1,
+      "changePct": "-1.38%",
+      "isUp": false
+    }
+  },
+  "PE": {
+    "code": "PE",
+    "name": "Peru",
+    "currencyCode": "PEN",
+    "currencySymbol": "S/. ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 416.09,
+      "22k": 381.42,
+      "21k": 364.08,
+      "18k": 312.07,
+      "silver": 1,
+      "changePct": "-7.18%",
+      "isUp": false
+    }
+  },
+  "PH": {
+    "code": "PH",
+    "name": "Philippines",
+    "currencyCode": "PHP",
+    "currencySymbol": "₱",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 7733.61,
+      "22k": 7089.14,
+      "21k": 6766.91,
+      "18k": 5800.21,
+      "silver": 1,
+      "changePct": "-5.56%",
+      "isUp": false
+    }
+  },
+  "RU": {
+    "code": "RU",
+    "name": "Russia",
+    "currencyCode": "RUB",
+    "currencySymbol": "₽",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 9750,
+      "22k": 8937.5,
+      "21k": 8531.25,
+      "18k": 7312.5,
+      "silver": 1,
+      "changePct": "-8.90%",
+      "isUp": false
+    }
+  },
+  "RS": {
+    "code": "RS",
+    "name": "Serbia",
+    "currencyCode": "RSD",
+    "currencySymbol": "din ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 13030,
+      "22k": 11944.17,
+      "21k": 11401.25,
+      "18k": 9772.5,
+      "silver": 1,
+      "changePct": "-7.97%",
+      "isUp": false
+    }
+  },
+  "SO": {
+    "code": "SO",
+    "name": "Somalia",
+    "currencyCode": "USD",
+    "currencySymbol": "$",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 68277,
+      "22k": 62587.25,
+      "21k": 59742.38,
+      "18k": 51207.75,
+      "silver": 1,
+      "changePct": "+13004.99%",
+      "isUp": true
+    }
+  },
+  "ZA": {
+    "code": "ZA",
+    "name": "South Africa",
+    "currencyCode": "ZAR",
+    "currencySymbol": "R ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 2086,
+      "22k": 1912.17,
+      "21k": 1825.25,
+      "18k": 1564.5,
+      "silver": 1,
+      "changePct": "-2.97%",
+      "isUp": false
+    }
+  },
+  "ES": {
+    "code": "ES",
+    "name": "Spain",
+    "currencyCode": "EUR",
+    "currencySymbol": "€",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 110.94,
+      "22k": 101.69,
+      "21k": 97.07,
+      "18k": 83.2,
+      "silver": 1,
+      "changePct": "-100.00%",
+      "isUp": false
+    }
+  },
+  "LK": {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "currencyCode": "LKR",
+    "currencySymbol": "Rs ",
+    "source": "Manual Admin Override",
+    "lastUpdatedFormatted": "Today 12:08 PM (Manual Override)",
+    "autoUpdateEnabled": false,
+    "rates": {
+      "24k": 40120.5,
+      "22k": 36777.13,
+      "21k": 35105.44,
+      "18k": 30090.38,
+      "silver": 1,
+      "changePct": "+83716.62%",
+      "isUp": true
+    }
+  }
+}

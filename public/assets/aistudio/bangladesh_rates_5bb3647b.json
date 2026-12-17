@@ -1,0 +1,55 @@
+{
+  "lastUpdatedIso": "2026-12-12T06:08:20.523Z",
+  "lastUpdatedFormatted": "আজ 12:08 PM (Admin Override)",
+  "source": "BAJUS / Admin Override",
+  "rates": {
+    "24k": {
+      "pricePerVhori": 222739.94,
+      "pricePerGram": 19096.36,
+      "updateTime": "আজ লাইভ (Admin)",
+      "change": "৳ ১,৮৫০ বৃদ্ধি",
+      "changePercentage": "০.৭৭%",
+      "isUp": true
+    },
+    "22k": {
+      "pricePerVhori": 204178.32,
+      "pricePerGram": 17505,
+      "updateTime": "আজ লাইভ (Admin)",
+      "change": "৳ ১,৭৫০ বৃদ্ধি",
+      "changePercentage": "০.৮০%",
+      "isUp": true
+    },
+    "21k": {
+      "pricePerVhori": 194897.51,
+      "pricePerGram": 16709.32,
+      "updateTime": "আজ লাইভ (Admin)",
+      "change": "৳ ১,৬৫০ বৃদ্ধি",
+      "changePercentage": "০.৭৯%",
+      "isUp": true
+    },
+    "18k": {
+      "pricePerVhori": 167054.96,
+      "pricePerGram": 14322.27,
+      "updateTime": "আজ লাইভ (Admin)",
+      "change": "৳ ১,৪৫০ বৃদ্ধি",
+      "changePercentage": "০.৮১%",
+      "isUp": true
+    },
+    "sanatan": {
+      "pricePerVhori": 149300,
+      "pricePerGram": 12800,
+      "updateTime": "আজ লাইভ",
+      "change": "৳ ১,২০০ বৃদ্ধি",
+      "changePercentage": "০.৮২%",
+      "isUp": true
+    },
+    "silver": {
+      "pricePerVhori": 3550,
+      "pricePerGram": 304,
+      "updateTime": "আজ লাইভ",
+      "change": "স্থির",
+      "changePercentage": "০.০০%",
+      "isUp": false
+    }
+  }
+}

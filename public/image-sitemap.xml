@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://goldmonitor.org/</loc>
+    <image:image>
+      <image:loc>https://goldmonitor.org/assets/logo.png</image:loc>
+      <image:title>GoldMonitor Official Logo</image:title>
+      <image:caption>GoldMonitor - Real-Time Global Gold Prices &amp; Precious Metals Intelligence Platform</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://goldmonitor.org/bangladesh-gold-price</loc>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&amp;fit=crop&amp;q=80&amp;w=1200</image:loc>
+      <image:title>Bangladesh 22K 24K Gold Price Chart</image:title>
+      <image:caption>Real-time BAJUS gold rates in Dhaka Bangladesh</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://goldmonitor.org/india-gold-price</loc>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&amp;fit=crop&amp;q=80&amp;w=1200</image:loc>
+      <image:title>India 22K 24K Bullion Rates</image:title>
+      <image:caption>Indian gold market rates per 10 grams and tola</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://goldmonitor.org/calculator</loc>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&amp;fit=crop&amp;q=80&amp;w=1200</image:loc>
+      <image:title>Gold Weight and Value Calculator</image:title>
+      <image:caption>Calculate gold purity value by gram, tola, vori, and ounce</image:caption>
+    </image:image>
+  </url>
+</urlset>

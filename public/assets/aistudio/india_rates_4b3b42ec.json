@@ -1,0 +1,57 @@
+{
+  "lastUpdatedIso": "2026-12-12T06:08:20.520Z",
+  "lastUpdatedFormatted": "Today 11:38 am IST (Admin Override)",
+  "source": "Indian Bullion Market / Admin Override",
+  "rates": {
+    "24k": {
+      "change": "₹ 9.79 Up",
+      "changePercentage": "0.07%",
+      "isUp": true,
+      "pricePerGram": 11072,
+      "pricePer10g": 110720,
+      "pricePerTola": 129142,
+      "pricePerSovereign": 88576,
+      "updateTime": "Today (Admin)"
+    },
+    "22k": {
+      "change": "₹ 8.98 Up",
+      "changePercentage": "0.07%",
+      "isUp": true,
+      "pricePerGram": 10149.33,
+      "pricePer10g": 101493,
+      "pricePerTola": 118380,
+      "pricePerSovereign": 81195,
+      "updateTime": "Today (Admin)"
+    },
+    "18k": {
+      "change": "₹ 7.34 Up",
+      "changePercentage": "0.07%",
+      "isUp": true,
+      "pricePerGram": 8304,
+      "pricePer10g": 83040,
+      "pricePerTola": 96856,
+      "pricePerSovereign": 66432,
+      "updateTime": "Today (Admin)"
+    },
+    "14k": {
+      "pricePerGram": 6458.67,
+      "pricePer10g": 64587,
+      "pricePerTola": 75333,
+      "pricePerSovereign": 51669,
+      "updateTime": "Today (Admin)",
+      "change": "₹ 5.71 Up",
+      "changePercentage": "0.07%",
+      "isUp": true
+    },
+    "silver": {
+      "pricePerGram": 182.17,
+      "pricePer10g": 1822,
+      "pricePerTola": 2125,
+      "pricePerSovereign": 1457,
+      "updateTime": "IST 08:47 pm",
+      "change": "₹ 0.12 Up",
+      "changePercentage": "0.07%",
+      "isUp": true
+    }
+  }
+}

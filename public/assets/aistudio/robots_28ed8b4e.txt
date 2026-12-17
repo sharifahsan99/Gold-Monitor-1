@@ -1,0 +1,6 @@
+# GoldMonitor Production Robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Sitemap: https://goldmonitor.org/sitemap.xml

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://goldmonitor.org/page-sitemap.xml</loc>
+    <lastmod>2026-12-16</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://goldmonitor.org/country-sitemap.xml</loc>
+    <lastmod>2026-12-16</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://goldmonitor.org/news-sitemap.xml</loc>
+    <lastmod>2026-12-16</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://goldmonitor.org/image-sitemap.xml</loc>
+    <lastmod>2026-12-16</lastmod>
+  </sitemap>
+</sitemapindex>

@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 301 Permanent Redirects for legacy and alias URLs
+  RewriteRule ^gold-news/?$ /news [R=301,L]
+  RewriteRule ^gold-calculator/?$ /calculator [R=301,L]
+  RewriteRule ^uk-gold-price/?$ /united-kingdom-gold-price [R=301,L]
+
+  # Standard SPA Fallback Routing
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

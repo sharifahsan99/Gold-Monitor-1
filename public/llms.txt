@@ -1,0 +1,28 @@
+# GoldMonitor.org
+
+> Real-time global gold & silver price monitor, spot XAU/USD benchmark tracker, localized carat breakdowns (24K, 22K, 21K, 18K, 14K), interactive historical trend charts, and multi-currency gold value calculator across 60+ countries.
+
+## Core Pages
+
+- [Live Gold Prices Home](https://goldmonitor.org/): Real-time international gold rates per gram, ounce, and tola, live XAU/USD spot price, interactive trend chart, and annual gold performance table.
+- [Countries Gold Price Directory](https://goldmonitor.org/countries): Compare live 24K, 22K, 21K, and 18K gold prices across 60+ countries and regional markets.
+- [Gold Value Calculator](https://goldmonitor.org/calculator): Multi-currency gold weight and purity calculator supporting Grams, Tola, Troy Ounce, Kilogram, and Vori.
+- [Gold Price History](https://goldmonitor.org/gold-price-history/): 30-day to 1-year historical gold spot price charts and downloadable CSV records.
+- [Precious Metals Market News](https://goldmonitor.org/news): Global gold market analysis, central bank buying updates, and commodity insights.
+
+## Major Country Gold Rate Pages
+
+- [United States Gold Price Today](https://goldmonitor.org/us-gold-price): Live XAU/USD gold rates per ounce and gram in the USA.
+- [Bangladesh Gold Price Today (BAJUS)](https://goldmonitor.org/bangladesh-gold-price): Official BAJUS 22K, 21K, 18K, and Sanatan gold rates per Vori and Gram in BDT.
+- [India Gold Price Today](https://goldmonitor.org/india-gold-price): Live 24K and 22K gold prices per 10g and 1g across India in INR.
+- [UAE (Dubai) Gold Price Today](https://goldmonitor.org/uae-gold-price): Live Dubai Gold Souk rates in AED.
+- [Saudi Arabia Gold Price Today](https://goldmonitor.org/saudi-arabia-gold-price): Live gold rates per gram and tola in SAR.
+- [United Kingdom Gold Price Today](https://goldmonitor.org/uk-gold-price): Live LBMA gold rates in GBP.
+- [Canada Gold Price Today](https://goldmonitor.org/canada-gold-price): Live gold rates in CAD.
+- [Australia Gold Price Today](https://goldmonitor.org/australia-gold-price): Live gold rates in AUD.
+
+## API & Discovery Resources
+
+- [Public REST API OpenAPI Spec](https://goldmonitor.org/api/v1/openapi.json): OpenAPI 3.0 specification for live gold prices, history, and calculator endpoints.
+- [Live Prices API Endpoint](https://goldmonitor.org/api/v1/prices): JSON feed of current global gold and silver prices.
+- [XML Sitemap Index](https://goldmonitor.org/sitemap.xml): Complete sitemap index for pages, countries, news, and images.

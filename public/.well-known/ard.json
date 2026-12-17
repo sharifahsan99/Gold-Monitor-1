@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:goldmonitor.org:api:gold-prices-v1",
+      "displayName": "GoldMonitor Public Gold & Silver Prices REST API",
+      "type": "application/openapi+json",
+      "url": "https://goldmonitor.org/api/v1/openapi.json"
+    }
+  ]
+}

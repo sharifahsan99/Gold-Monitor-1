@@ -1,0 +1,85 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["data/**", "public/assets/news/**", "public/assets/aistudio/**"]
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap?type=index"
+  status = 200
+
+[[redirects]]
+  from = "/page-sitemap.xml"
+  to = "/.netlify/functions/sitemap?type=page"
+  status = 200
+
+[[redirects]]
+  from = "/country-sitemap.xml"
+  to = "/.netlify/functions/sitemap?type=country"
+  status = 200
+
+[[redirects]]
+  from = "/news-sitemap.xml"
+  to = "/.netlify/functions/sitemap?type=news"
+  status = 200
+
+[[redirects]]
+  from = "/image-sitemap.xml"
+  to = "/.netlify/functions/sitemap?type=image"
+  status = 200
+
+[[redirects]]
+  from = "/robots.txt"
+  to = "/.netlify/functions/sitemap?type=robots"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/gold-news"
+  to = "/news"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gold-news/"
+  to = "/news"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gold-calculator"
+  to = "/calculator"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gold-calculator/"
+  to = "/calculator"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/uk-gold-price"
+  to = "/united-kingdom-gold-price"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/uk-gold-price/"
+  to = "/united-kingdom-gold-price"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

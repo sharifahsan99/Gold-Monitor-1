@@ -1,0 +1,14 @@
+/sitemap.xml                   /.netlify/functions/sitemap?type=index   200!
+/page-sitemap.xml              /.netlify/functions/sitemap?type=page    200!
+/country-sitemap.xml           /.netlify/functions/sitemap?type=country 200!
+/news-sitemap.xml              /.netlify/functions/sitemap?type=news    200!
+/image-sitemap.xml             /.netlify/functions/sitemap?type=image   200!
+/robots.txt                    /.netlify/functions/sitemap?type=robots  200!
+/api/*                         /.netlify/functions/api/:splat           200!
+/gold-news/                    /news                                    301!
+/gold-news                     /news                                    301!
+/gold-calculator/              /calculator                              301!
+/gold-calculator               /calculator                              301!
+/uk-gold-price/                /united-kingdom-gold-price               301!
+/uk-gold-price                 /united-kingdom-gold-price               301!
+/*                             /index.html                              200
