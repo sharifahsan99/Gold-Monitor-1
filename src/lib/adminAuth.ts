@@ -85,7 +85,8 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
   const res = await fetch("/api/auth/status", {
     headers: getAdminAuthHeaders(),
   });
-  if (!res.ok) {
+  const contentType = res.headers.get("content-type") || "";
+  if (!res.ok || !contentType.includes("application/json")) {
     throw new Error("Unable to verify authentication status");
   }
   return res.json();
@@ -104,7 +105,7 @@ export async function setupFirstAdmin(
   if (!contentType.includes("application/json")) {
     return {
       success: false,
-      message: `Auth server unavailable on this host (HTTP ${res.status}). Deploy using the Node server (npm start) so /api/auth/* routes are active.`,
+      message: `Auth server unavailable on this host (HTTP ${res.status}). On Netlify, deploy via GitHub (not drag-and-drop) so /api/auth/* functions run, or use a Node server (npm start).`,
     };
   }
   const data = await res.json().catch(() => ({}));
@@ -128,7 +129,7 @@ export async function loginAdmin(
   if (!contentType.includes("application/json")) {
     return {
       success: false,
-      message: `Authentication API (/api/auth/login) returned HTTP ${res.status} (non-JSON). Please ensure the Node backend server is running and re-published with your Secrets.`,
+      message: `Auth backend unavailable (HTTP ${res.status}). Static drag-and-drop deploys do not run /api/auth/login—deploy via GitHub to Netlify with ADMIN_EMAIL and ADMIN_PASSWORD set.`,
     };
   }
   const data = await res.json().catch(() => ({}));

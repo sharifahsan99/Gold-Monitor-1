@@ -14,20 +14,15 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [searchVal, setSearchVal] = useState("");
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() =>
+    typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false
+  );
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [isAboutDropdownOpen, setIsAboutDropdownOpen] = useState(false);
   const [isMobileAboutOpen, setIsMobileAboutOpen] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const aboutDropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      const isDark = document.documentElement.classList.contains("dark");
-      setIsDarkMode(isDark);
-    }
-  }, []);
 
   // Close dropdowns on click outside
   useEffect(() => {
@@ -115,11 +110,11 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
       );
 
   return (
-    <header className="w-full sticky top-0 z-50 bg-white dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800 shadow-sm h-16 md:h-18 min-h-[64px] box-border transition-colors duration-200">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-full flex items-center justify-between gap-4">
+    <header className="w-full sticky top-0 z-50 bg-white dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800 shadow-sm h-16 md:h-[72px] min-h-[64px] box-border font-sans leading-normal transition-colors duration-200">
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-8 h-full flex items-center justify-between gap-2 lg:gap-4">
         
         {/* DESKTOP LAYOUT (md and up) */}
-        <div className="hidden md:flex items-center justify-between w-full h-full gap-4 shrink-0">
+        <div className="hidden md:flex items-center justify-between w-full h-full gap-2 lg:gap-4 min-w-0">
           {/* Left Logo */}
           <div className="shrink-0 flex items-center">
             <Logo 
@@ -129,11 +124,11 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
           </div>
 
           {/* Center Nav Links */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-2 lg:gap-4 xl:gap-6 h-full text-[14px] lg:text-[15px] font-bold tracking-[-0.01em] shrink-0">
+          <nav aria-label="Primary navigation" className="flex items-center gap-0 lg:gap-1.5 xl:gap-4 h-full text-[13px] lg:text-[14px] xl:text-[15px] font-bold tracking-[-0.01em] shrink-0">
             <a
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigateToScreen("prices"); }}
-              className={`h-full flex items-center transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+              className={`h-full flex items-center transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                 activeScreen === "prices"
                   ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                   : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -145,7 +140,7 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             <a
               href="/countries"
               onClick={(e) => { e.preventDefault(); onNavigateToScreen("countries"); }}
-              className={`h-full flex items-center transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+              className={`h-full flex items-center transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                 activeScreen === "countries" || activeScreen === "bangladesh" || activeScreen === "india"
                   ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                   : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -157,7 +152,7 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             <a
               href="/calculator"
               onClick={(e) => { e.preventDefault(); onNavigateToScreen("calculator"); }}
-              className={`h-full flex items-center transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+              className={`h-full flex items-center transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                 activeScreen === "calculator"
                   ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                   : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -169,7 +164,7 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             <a
               href="/gold-price-history/"
               onClick={(e) => { e.preventDefault(); onNavigateToScreen("history"); }}
-              className={`h-full flex items-center transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+              className={`h-full flex items-center transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                 activeScreen === "history"
                   ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                   : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -181,7 +176,7 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             <a
               href="/news"
               onClick={(e) => { e.preventDefault(); onNavigateToScreen("news"); }}
-              className={`h-full flex items-center transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+              className={`h-full flex items-center transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                 activeScreen === "news"
                   ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                   : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -191,11 +186,11 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             </a>
 
             {/* About Us Dropdown Menu */}
-            <div ref={aboutDropdownRef} className="relative h-full flex items-center">
+            <div ref={aboutDropdownRef} className="relative h-full flex items-center shrink-0">
               <button
                 type="button"
                 onClick={() => setIsAboutDropdownOpen(!isAboutDropdownOpen)}
-                className={`h-full flex items-center gap-1 transition-all duration-150 px-2.5 lg:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
+                className={`h-full flex items-center gap-1 transition-colors duration-150 px-2 lg:px-2.5 xl:px-3 cursor-pointer border-b-[3px] font-bold whitespace-nowrap shrink-0 ${
                   activeScreen === "about" || activeScreen === "contact" || activeScreen === "privacy" || activeScreen === "terms_and_conditions"
                     ? "text-[#7a5700] dark:text-amber-300 border-[#b48300] dark:border-amber-400 bg-amber-50/85 dark:bg-amber-500/15"
                     : "text-slate-950 dark:text-white border-transparent hover:text-[#7a5700] dark:hover:text-amber-300 hover:border-[#b48300]/75 dark:hover:border-amber-400/75 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80"
@@ -205,7 +200,7 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
                 aria-haspopup="true"
               >
                 <span>About Us</span>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isAboutDropdownOpen ? "rotate-180 text-[#7a5700] dark:text-amber-300" : ""}`} />
+                <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isAboutDropdownOpen ? "rotate-180 text-[#7a5700] dark:text-amber-300" : ""}`} />
               </button>
 
               {isAboutDropdownOpen && (
@@ -260,8 +255,8 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
           </nav>
 
           {/* Right Search Input & Dark Mode Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div ref={searchRef} className="relative w-40 lg:w-56 xl:w-64 shrink-0">
+          <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+            <div ref={searchRef} className="relative w-32 lg:w-48 xl:w-64 shrink-0">
               <label htmlFor="header-country-search" className="sr-only">
                 Search country or currency
               </label>
@@ -316,12 +311,12 @@ export default function HeaderNavbar({ activeScreen, onNavigateToScreen, onSearc
             <button 
               type="button"
               onClick={toggleDarkMode}
-              className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer flex items-center justify-center"
+              className="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer flex items-center justify-center shrink-0"
               title={isDarkMode ? "Switch to Light Mode" : "Switch to Night Mode"}
               aria-label="Toggle Night Mode"
             >
               {isDarkMode ? (
-                <Sun className="w-5 h-5 text-amber-400 animate-pulse" />
+                <Sun className="w-5 h-5 text-amber-400" />
               ) : (
                 <Moon className="w-5 h-5 text-slate-600 dark:text-zinc-300" />
               )}
