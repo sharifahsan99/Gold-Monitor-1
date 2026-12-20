@@ -1,5 +1,6 @@
 import { NewsArticleItem } from "./newsStore";
-import { adminFetch, isAdminAuthenticated } from "./adminAuth";
+import { adminFetch, getAdminToken, isFirebaseAdminAuthenticated } from "./adminAuth";
+import { fetchAllNewsForAdminFromFirestore, syncAllArticlesToFirestore } from "./firestoreSync";
 
 export type PostStatus = "published" | "draft" | "scheduled" | "trash";
 export type UserRole = "super_admin" | "editor" | "author" | "contributor";
@@ -432,50 +433,97 @@ export function saveStoredArticles(articles: CMSArticle[]): Promise<boolean> {
   persistLocalOnly(sanitized);
   notifyCmsListeners();
 
-  // Immediately sync articles to server so /news/<slug> SSR HTML & /news-sitemap.xml index cleanly
-  if (typeof window !== "undefined" && window.fetch && isAdminAuthenticated()) {
-    return adminFetch("/api/news/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ articles: sanitized }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          console.warn("Server news sync failed with HTTP status:", res.status);
-          return false;
-        }
-        try {
-          const data = await res.json();
-          if (data?.success && Array.isArray(data.articles)) {
-            persistLocalOnly(data.articles);
-            notifyCmsListeners();
-          }
-        } catch {
-          // ignore JSON parse errors
-        }
-        return true;
-      })
-      .catch((err) => {
-        console.warn("Sitemap sync background request warning:", err);
-        return false;
-      });
+  // Sync to Firestore when signed in via Firebase admin (persists live globally across Netlify & all hosts)
+  let firestorePromise: Promise<boolean> = Promise.resolve(true);
+  if (typeof window !== "undefined" && isFirebaseAdminAuthenticated()) {
+    firestorePromise = syncAllArticlesToFirestore(sanitized).catch((err) => {
+      console.warn("Firestore news sync warning:", err);
+      return false;
+    });
   }
 
-  return Promise.resolve(true);
+  // Immediately sync articles to server when signed in via server session
+  if (typeof window !== "undefined" && window.fetch && getAdminToken()) {
+    return Promise.all([
+      firestorePromise,
+      adminFetch("/api/news/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articles: sanitized }),
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            console.warn("Server news sync failed with HTTP status:", res.status);
+            return false;
+          }
+          try {
+            const data = await res.json();
+            if (data?.success && Array.isArray(data.articles)) {
+              persistLocalOnly(data.articles);
+              notifyCmsListeners();
+            }
+          } catch {
+            // ignore JSON parse errors
+          }
+          return true;
+        })
+        .catch((err) => {
+          console.warn("Sitemap sync background request warning:", err);
+          return false;
+        }),
+    ]).then(([fbOk, srvOk]) => fbOk || srvOk);
+  }
+
+  return firestorePromise;
+}
+
+export function applyExternalPublishedNews(remotePublished: CMSArticle[]): void {
+  if (!Array.isArray(remotePublished) || remotePublished.length === 0) return;
+  const local = getStoredArticles();
+  const byId = new Map<string, CMSArticle>();
+  for (const l of local) {
+    if (l && l.id) byId.set(l.id, l);
+  }
+  for (const r of remotePublished) {
+    if (r && r.id) byId.set(r.id, r);
+  }
+  const merged = Array.from(byId.values()).sort(
+    (a, b) => new Date(b.updatedAt || b.date || 0).getTime() - new Date(a.updatedAt || a.date || 0).getTime()
+  );
+  persistLocalOnly(merged);
+  notifyCmsListeners();
 }
 
 /**
- * Safely union-merges local CMS articles with authoritative server articles on Admin mount
- * so neither unpublished local posts nor live server posts are overwritten.
+ * Safely union-merges local CMS articles with authoritative Firestore/server articles on Admin mount
+ * so neither unpublished local posts nor live remote posts are overwritten.
  */
 export async function syncStoredArticlesWithServer(): Promise<CMSArticle[]> {
   const local = getStoredArticles();
-  if (typeof window === "undefined" || !window.fetch || !isAdminAuthenticated()) return local;
+  if (typeof window === "undefined") return local;
+
+  let serverList: any[] = [];
+  if (isFirebaseAdminAuthenticated()) {
+    try {
+      serverList = await fetchAllNewsForAdminFromFirestore();
+    } catch (err) {
+      console.warn("Firestore admin news load warning:", err);
+    }
+  } else if (window.fetch && getAdminToken()) {
+    try {
+      const res = await adminFetch("/api/news?all=true");
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) serverList = json;
+      }
+    } catch (err) {
+      console.warn("CMS mount server sync notice:", err);
+    }
+  } else {
+    return local;
+  }
 
   try {
-    const res = await adminFetch("/api/news?all=true");
-    if (!res.ok) return local;
-    const serverList = await res.json();
     if (!Array.isArray(serverList)) return local;
 
     const byKey = new Map<string, CMSArticle>();

@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
-import { adminFetch } from "./adminAuth";
-import { getStoredArticles, saveStoredArticles, subscribeCmsUpdates, CMSArticle, slugifyTitle } from "./cmsStore";
+import { adminFetch, getAdminToken, isFirebaseAdminAuthenticated } from "./adminAuth";
+import { deleteNewsArticleFromFirestore, subscribePublishedNewsFromFirestore } from "./firestoreSync";
+import { applyExternalPublishedNews, getStoredArticles, saveStoredArticles, subscribeCmsUpdates, CMSArticle, slugifyTitle } from "./cmsStore";
 
 export interface NewsArticleItem {
   id: string;
@@ -92,6 +93,14 @@ export function subscribeNewsUpdates(cb: (articles: NewsArticleItem[]) => void):
     const idx = LISTENERS.indexOf(cb);
     if (idx !== -1) LISTENERS.splice(idx, 1);
   };
+}
+
+export function startLiveNewsRealtimeSync(): () => void {
+  if (typeof window === "undefined") return () => {};
+  return subscribePublishedNewsFromFirestore((articles) => {
+    applyExternalPublishedNews(articles as CMSArticle[]);
+    notifyNewsListeners(getLocalNewsArticles());
+  });
 }
 
 export async function fetchNewsArticlesFromApi(): Promise<NewsArticleItem[]> {
@@ -241,12 +250,22 @@ export async function deleteNewsArticle(id: string): Promise<void> {
   const filtered = current.filter((a) => a.id !== id && a.seo?.slug !== id);
   await saveStoredArticles(filtered);
 
-  try {
-    await adminFetch(`/api/news/${id}`, {
-      method: "DELETE",
-    });
-  } catch (err) {
-    console.warn("Failed to delete article on server:", err);
+  if (isFirebaseAdminAuthenticated()) {
+    try {
+      await deleteNewsArticleFromFirestore(id);
+    } catch (err) {
+      console.warn("Failed to delete article on Firestore:", err);
+    }
+  }
+
+  if (getAdminToken()) {
+    try {
+      await adminFetch(`/api/news/${id}`, {
+        method: "DELETE",
+      });
+    } catch (err) {
+      console.warn("Failed to delete article on server:", err);
+    }
   }
 }
 

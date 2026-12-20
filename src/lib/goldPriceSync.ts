@@ -1,7 +1,8 @@
 // Central Gold Price Auto-Sync Service for Bangladesh (Goldr.org / BAJUS integration)
 import { COUNTRY_SEO_CONFIGS } from "../data/countrySEOData";
 import { SUPPORTED_COUNTRY_GEO_MAP } from "./geoRouter";
-import { adminFetch, isAdminAuthenticated } from "./adminAuth";
+import { adminFetch, getAdminToken, isFirebaseAdminAuthenticated } from "./adminAuth";
+import { saveLiveRatesToFirestore, subscribeLiveRatesFromFirestore } from "./firestoreSync";
 import { purgeCmsStorageCache } from "./cmsStore";
 import {
   COUNTRY_HISTORY_LOG_STORAGE_KEY,
@@ -560,8 +561,32 @@ export function saveBangladeshRates(data: BangladeshGoldSyncData, syncToServer: 
 
     safeDispatchCustomEvent(EVENT_NAME, data);
 
-    if (syncToServer && isAdminAuthenticated()) {
-      // Asynchronously sync to central server disk store when signed in as admin
+    if (syncToServer && isFirebaseAdminAuthenticated()) {
+      const mergedForCloud: Record<string, any> = {
+        ...getStoredGlobalCountryRates(),
+        BD: {
+          ...(getStoredGlobalCountryRates().BD || {}),
+          code: "BD",
+          lastUpdatedFormatted: data.lastUpdatedFormatted,
+          source: data.source,
+          rates: {
+            ...(getStoredGlobalCountryRates().BD?.rates || {}),
+            "24k": data.rates["24k"]?.pricePerGram,
+            "22k": data.rates["22k"]?.pricePerGram,
+            "21k": data.rates["21k"]?.pricePerGram,
+            "18k": data.rates["18k"]?.pricePerGram,
+            sanatan: data.rates.sanatan?.pricePerGram,
+            silver: data.rates.silver?.pricePerGram,
+          },
+        },
+      };
+      saveLiveRatesToFirestore(mergedForCloud, getStoredCountryHistoryLog()).catch((e) =>
+        console.warn("Failed to sync BD rates to Firestore:", e)
+      );
+    }
+
+    if (syncToServer && getAdminToken()) {
+      // Asynchronously sync to central server disk store when signed in via server session
       adminFetch("/api/gold/sync-ledger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -930,7 +955,30 @@ export function saveIndiaRates(data: IndiaGoldSyncData, syncToServer: boolean = 
   try {
     localStorage.setItem(INDIA_STORAGE_KEY, JSON.stringify(data));
     safeDispatchCustomEvent(INDIA_EVENT_NAME, data);
-    if (syncToServer && isAdminAuthenticated()) {
+    if (syncToServer && isFirebaseAdminAuthenticated()) {
+      const mergedForCloud: Record<string, any> = {
+        ...getStoredGlobalCountryRates(),
+        IN: {
+          ...(getStoredGlobalCountryRates().IN || {}),
+          code: "IN",
+          lastUpdatedFormatted: data.lastUpdatedFormatted,
+          source: data.source,
+          rates: {
+            ...(getStoredGlobalCountryRates().IN?.rates || {}),
+            "24k": data.rates["24k"]?.pricePerGram,
+            "22k": data.rates["22k"]?.pricePerGram,
+            "18k": data.rates["18k"]?.pricePerGram,
+            "14k": data.rates["14k"]?.pricePerGram,
+            silver: data.rates.silver?.pricePerGram,
+          },
+        },
+      };
+      saveLiveRatesToFirestore(mergedForCloud, getStoredCountryHistoryLog()).catch((e) =>
+        console.warn("Failed to sync India rates to Firestore:", e)
+      );
+    }
+
+    if (syncToServer && getAdminToken()) {
       adminFetch("/api/gold/sync-ledger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1842,8 +1890,14 @@ export function saveGlobalCountryRates(data: GlobalCountryRatesMap, syncToServer
     localStorage.setItem(GLOBAL_COUNTRY_STORAGE_KEY, JSON.stringify(normalized));
     safeDispatchCustomEvent(GLOBAL_COUNTRY_EVENT_NAME, normalized);
 
-    if (syncToServer && isAdminAuthenticated()) {
-      // Asynchronously sync to central server disk store when signed in as admin
+    if (syncToServer && isFirebaseAdminAuthenticated()) {
+      saveLiveRatesToFirestore(normalized, getStoredCountryHistoryLog()).catch((e) =>
+        console.warn("Failed to sync global rates to Firestore:", e)
+      );
+    }
+
+    if (syncToServer && getAdminToken()) {
+      // Asynchronously sync to central server disk store when signed in via server session
       adminFetch("/api/gold/sync-ledger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1947,6 +2001,102 @@ export async function fetchGlobalCountryRatesFromApi(): Promise<GlobalCountryRat
     console.warn("API gold rates fetch offline, fallback to local:", err);
   }
   return current;
+}
+
+export function applyExternalGlobalRates(
+  remoteRates: Record<string, any>,
+  remoteHistory?: Record<string, Record<string, number>>
+): GlobalCountryRatesMap {
+  const current = getStoredGlobalCountryRates();
+  if (typeof window === "undefined") return current;
+
+  if (remoteHistory && typeof remoteHistory === "object") {
+    hydrateCountryHistoryLogFromServer(remoteHistory, remoteHistory.US);
+  }
+
+  if (!remoteRates || typeof remoteRates !== "object" || Object.keys(remoteRates).length === 0) {
+    return current;
+  }
+
+  const merged = normalizeGlobalCountryRatesMap({ ...current, ...remoteRates });
+  localStorage.setItem(GLOBAL_COUNTRY_STORAGE_KEY, JSON.stringify(merged));
+  safeDispatchCustomEvent(GLOBAL_COUNTRY_EVENT_NAME, merged);
+
+  if (remoteRates.BD && remoteRates.BD.rates) {
+    const storedBd = getStoredBangladeshRates();
+    const srvBdRates = remoteRates.BD.rates;
+    const syncedBdRates = { ...storedBd.rates };
+    (["24k", "22k", "21k", "18k", "sanatan", "silver"] as RateCategoryKey[]).forEach((k) => {
+      const val = srvBdRates[k];
+      if (typeof val === "number" && val > 0) {
+        syncedBdRates[k] = {
+          ...syncedBdRates[k],
+          pricePerGram: val,
+          pricePerVhori: Number((val * 11.664).toFixed(2)),
+        };
+      } else if (val && typeof val === "object" && typeof val.pricePerGram === "number") {
+        syncedBdRates[k] = { ...syncedBdRates[k], ...val };
+      }
+    });
+    const bdMerged: BangladeshGoldSyncData = {
+      ...storedBd,
+      rates: syncedBdRates,
+      lastUpdatedFormatted: remoteRates.BD.lastUpdatedFormatted || storedBd.lastUpdatedFormatted,
+      source: remoteRates.BD.source || storedBd.source,
+    };
+    localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(bdMerged));
+    safeDispatchCustomEvent(EVENT_NAME, bdMerged);
+  }
+
+  if (remoteRates.IN && remoteRates.IN.rates) {
+    const storedIn = getStoredIndiaRates();
+    const srvInRates = remoteRates.IN.rates;
+    const syncedInRates = { ...storedIn.rates };
+    (["24k", "22k", "18k", "14k", "silver"] as IndiaRateCategoryKey[]).forEach((k) => {
+      let val = srvInRates[k];
+      if (
+        k === "14k" &&
+        (val === undefined || val === null) &&
+        typeof srvInRates["24k"] === "number" &&
+        srvInRates["24k"] > 0
+      ) {
+        val = Number((srvInRates["24k"] * (14 / 24)).toFixed(2));
+      }
+      if (typeof val === "number" && val > 0) {
+        syncedInRates[k] = {
+          ...syncedInRates[k],
+          pricePerGram: val,
+          pricePer10g: Math.round(val * 10),
+          pricePerTola: Math.round(val * 11.6638),
+          pricePerSovereign: Math.round(val * 8),
+        };
+      } else if (val && typeof val === "object" && typeof val.pricePerGram === "number") {
+        syncedInRates[k] = { ...syncedInRates[k], ...val };
+      }
+    });
+    const inMerged: IndiaGoldSyncData = {
+      ...storedIn,
+      rates: syncedInRates,
+      lastUpdatedFormatted: remoteRates.IN.lastUpdatedFormatted || storedIn.lastUpdatedFormatted,
+      source: remoteRates.IN.source || storedIn.source,
+    };
+    localStorage.setItem(INDIA_STORAGE_KEY, JSON.stringify(inMerged));
+    safeDispatchCustomEvent(INDIA_EVENT_NAME, inMerged);
+  }
+
+  return merged;
+}
+
+export function startLiveRatesRealtimeSync(): () => void {
+  if (typeof window === "undefined") return () => {};
+  return subscribeLiveRatesFromFirestore(
+    (rates) => {
+      applyExternalGlobalRates(rates);
+    },
+    (history) => {
+      hydrateCountryHistoryLogFromServer(history, history.US);
+    }
+  );
 }
 
 /**

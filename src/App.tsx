@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { initGlobal24HourAutoSyncScheduler, fetchGlobalCountryRatesFromApi } from "./lib/goldPriceSync";
-import { fetchNewsArticlesFromApi, getLocalNewsArticles, subscribeNewsUpdates, NewsArticleItem } from "./lib/newsStore";
+import { initGlobal24HourAutoSyncScheduler, fetchGlobalCountryRatesFromApi, startLiveRatesRealtimeSync } from "./lib/goldPriceSync";
+import { fetchNewsArticlesFromApi, getLocalNewsArticles, startLiveNewsRealtimeSync, subscribeNewsUpdates, NewsArticleItem } from "./lib/newsStore";
 import { slugifyTitle } from "./lib/cmsStore";
 import { isAdminAuthenticated, subscribeAdminAuth } from "./lib/adminAuth";
 import {
@@ -140,6 +140,8 @@ export default function App() {
     const unsubNews = subscribeNewsUpdates((updated) => {
       if (isMounted) setNewsArticles(updated);
     });
+    const unsubLiveRates = startLiveRatesRealtimeSync();
+    const unsubLiveNews = startLiveNewsRealtimeSync();
 
     // Handle search query target (e.g. ?q=usa+gold+price or ?country=US)
     const searchTargetCode = resolveSearchQueryToCountry(window.location.search);
@@ -167,6 +169,8 @@ export default function App() {
     return () => {
       isMounted = false;
       unsubNews();
+      unsubLiveRates();
+      unsubLiveNews();
     };
   }, []);
 

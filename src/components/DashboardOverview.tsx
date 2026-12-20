@@ -90,7 +90,9 @@ import NewsCMSManager from "./NewsCMSManager";
 import RedirectManagerPanel from "./RedirectManagerPanel";
 import Logo from "./Logo";
 import { getStoredArticles, subscribeCmsUpdates, CMSArticle } from "../lib/cmsStore";
-import { adminFetch, getAdminUser, logoutAdmin } from "../lib/adminAuth";
+import { adminFetch, getAdminToken, getAdminUser, isFirebaseAdminAuthenticated, logoutAdmin } from "../lib/adminAuth";
+import { saveLiveRatesToFirestore } from "../lib/firestoreSync";
+import { getStoredCountryHistoryLog } from "../lib/usChartHistory";
 import { 
   fetchNewsArticlesFromApi, 
   createNewsArticle, 
@@ -273,7 +275,7 @@ Sitemap: https://goldmonitor.org/sitemap.xml`.trim();
         }
 
         // Sync backend news sitemap endpoint safely without mutating price state
-        if (type === "api" || type === "all") {
+        if ((type === "api" || type === "all") && getAdminToken()) {
           adminFetch("/api/news/sync", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1148,21 +1150,37 @@ Sitemap: https://goldmonitor.org/sitemap.xml`.trim();
       });
     }
 
-    try {
-      await adminFetch("/api/gold/manual-update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          countryCode: selectedCountryCode,
-          rates: ratesObject,
-          customSource: "Admin Manual Override",
-        }),
-      });
-    } catch (err) {
-      // local fallback saved
+    let syncedLive = false;
+    if (isFirebaseAdminAuthenticated()) {
+      try {
+        syncedLive = await saveLiveRatesToFirestore(updatedGlobal, getStoredCountryHistoryLog());
+      } catch (err) {
+        console.warn("Firestore manual price update warning:", err);
+      }
     }
 
-    triggerToast(`✅ ${selectedCountryCode} gold price override published live to the website!`);
+    if (getAdminToken()) {
+      try {
+        const res = await adminFetch("/api/gold/manual-update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            countryCode: selectedCountryCode,
+            rates: ratesObject,
+            customSource: "Admin Manual Override",
+          }),
+        });
+        if (res.ok) syncedLive = true;
+      } catch {
+        // local fallback saved
+      }
+    }
+
+    triggerToast(
+      syncedLive
+        ? `✅ ${selectedCountryCode} gold price saved & published LIVE for all visitors!`
+        : `⚠️ ${selectedCountryCode} saved locally only. Sign in with Google to publish live globally.`
+    );
   };
 
   // Save Global Country Rates Ledger & Per-Country Auto Update Toggles
