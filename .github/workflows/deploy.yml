@@ -35,6 +35,9 @@ jobs:
       - name: Build React and Vite
         run: npx vite build
 
+      - name: Generate static SEO pages for all routes
+        run: npx tsx scripts/generateStaticRoutes.ts
+
       - name: Preserve custom domain
         run: |
           if [ -f CNAME ]; then
