@@ -23,7 +23,6 @@ export default function ContactUs({ onNavigateToScreen }: ContactUsProps) {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    document.title = "Contact Us - GoldMonitor Team & Support";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 

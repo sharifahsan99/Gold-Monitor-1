@@ -17,7 +17,7 @@
 - [India Gold Price Today](https://goldmonitor.org/india-gold-price): Live 24K and 22K gold prices per 10g and 1g across India in INR.
 - [UAE (Dubai) Gold Price Today](https://goldmonitor.org/uae-gold-price): Live Dubai Gold Souk rates in AED.
 - [Saudi Arabia Gold Price Today](https://goldmonitor.org/saudi-arabia-gold-price): Live gold rates per gram and tola in SAR.
-- [United Kingdom Gold Price Today](https://goldmonitor.org/uk-gold-price): Live LBMA gold rates in GBP.
+- [United Kingdom Gold Price Today](https://goldmonitor.org/united-kingdom-gold-price): Reference LBMA gold rates in GBP.
 - [Canada Gold Price Today](https://goldmonitor.org/canada-gold-price): Live gold rates in CAD.
 - [Australia Gold Price Today](https://goldmonitor.org/australia-gold-price): Live gold rates in AUD.
 

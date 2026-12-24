@@ -96,11 +96,11 @@ const getAllCountriesDirectory = (): CountryData[] => {
   Object.keys(COUNTRY_SEO_CONFIGS).forEach((code) => {
     const seo = COUNTRY_SEO_CONFIGS[code];
     if (!map[code]) {
-      const p24 = parseNum((seo.rates as any)?.p24k || (seo.rates as any)?.["24k"], 75.32);
-      const p22 = parseNum((seo.rates as any)?.p22k || (seo.rates as any)?.["22k"], (p24 * 22) / 24);
-      const p21 = parseNum((seo.rates as any)?.p21k || (seo.rates as any)?.["21k"], (p24 * 21) / 24);
-      const p18 = parseNum((seo.rates as any)?.p18k || (seo.rates as any)?.["18k"], (p24 * 18) / 24);
-      const silver = parseNum((seo.rates as any)?.silver, 1.0);
+      const p24 = parseNum((seo.rates as any)?.p24k || (seo.rates as any)?.["24k"], 0);
+      const p22 = parseNum((seo.rates as any)?.p22k || (seo.rates as any)?.["22k"], p24 > 0 ? (p24 * 22) / 24 : 0);
+      const p21 = parseNum((seo.rates as any)?.p21k || (seo.rates as any)?.["21k"], p24 > 0 ? (p24 * 21) / 24 : 0);
+      const p18 = parseNum((seo.rates as any)?.p18k || (seo.rates as any)?.["18k"], p24 > 0 ? (p24 * 18) / 24 : 0);
+      const silver = parseNum((seo.rates as any)?.silver, 0);
 
       map[code] = {
         code: seo.code,
@@ -208,7 +208,6 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Gold Prices by Country - Global Live Gold Rate Index | GoldMonitor";
 
     const unsubscribeBd = subscribeToGoldPriceUpdates((updated) => {
       setBdSyncData(updated);
@@ -322,7 +321,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "AUD",
         currencyDisplay: "AUD (A$)",
-        changePct: globalRatesMap["AU"]?.rates?.changePct || "+0.32%",
+        changePct: globalRatesMap["AU"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -336,7 +335,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "AED",
         currencyDisplay: "AED (د.إ)",
-        changePct: globalRatesMap["AE"]?.rates?.changePct || "+0.28%",
+        changePct: globalRatesMap["AE"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -350,7 +349,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "SAR",
         currencyDisplay: "SAR (﷼)",
-        changePct: globalRatesMap["SA"]?.rates?.changePct || "+0.30%",
+        changePct: globalRatesMap["SA"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -364,7 +363,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "CNY",
         currencyDisplay: "CNY (¥)",
-        changePct: globalRatesMap["CN"]?.rates?.changePct || "+0.35%",
+        changePct: globalRatesMap["CN"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -378,7 +377,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "JPY",
         currencyDisplay: "JPY (¥)",
-        changePct: globalRatesMap["JP"]?.rates?.changePct || "+0.25%",
+        changePct: globalRatesMap["JP"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -392,7 +391,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
         unit: "/oz",
         currencyCode: "EUR",
         currencyDisplay: "EUR (€)",
-        changePct: globalRatesMap["DE"]?.rates?.changePct || "+0.31%",
+        changePct: globalRatesMap["DE"]?.rates?.changePct || "0.00%",
         isUp: true
       };
     }
@@ -403,7 +402,7 @@ export default function PricesByCountry({ onNavigateToScreen }: PricesByCountryP
       const gram = detail.rates["24k"];
       const oz = gram * 31.1034768;
       const sym = detail.currencySymbol?.trim() || "$";
-      const change = detail.rates.changePct || "+0.32%";
+      const change = detail.rates.changePct || "0.00%";
       const isUp = detail.rates.isUp !== false;
       return {
         priceStr: `${sym}${oz.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,

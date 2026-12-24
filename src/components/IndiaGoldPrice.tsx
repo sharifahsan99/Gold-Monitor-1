@@ -88,7 +88,6 @@ export default function IndiaGoldPrice({ onNavigateToScreen }: IndiaGoldPricePro
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Today Gold Price in India (24K & 22K) - Live Gold Rates | GoldMonitor";
 
     // Subscribe to central India gold price updates
     const unsubscribe = subscribeToIndiaGoldPriceUpdates((updated) => {

@@ -38,7 +38,6 @@ export default function BangladeshGoldPrice({ onNavigateToScreen, isAdmin = fals
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Bajus Gold Price in Bangladeshi - বাজুস আজকের সোনার দাম";
   }, []);
 
   // New Country, Commodity & Karat States for Gold Price Chart

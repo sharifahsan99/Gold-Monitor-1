@@ -103,14 +103,14 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
       code,
       name: code,
       slug: `${code.toLowerCase()}-gold-price`,
-      title: `Gold Price in ${code} Today - Live 24K, 22K Rates`,
+      title: `Gold Price Today in ${code} | GoldMonitor`,
       canonicalUrl: `https://goldmonitor.org/${code.toLowerCase()}-gold-price`,
       flag: "🌐",
       currencyCode: "USD",
       currencySymbol: "$",
       timeZone: "UTC",
       timeZoneLabel: "UTC",
-      rates: { "24k": 119.64, "22k": 109.67, "21k": 104.69, "18k": 89.73, silver: 1.32, changePct: "+0.27%", isUp: true },
+      rates: { "24k": 119.64, "22k": 109.67, "21k": 104.69, "18k": 89.73, silver: 1.32, changePct: "0.00%", isUp: true },
       hasCities: false,
       metaDescription: `Live gold prices in ${code} today per gram, ounce, and tola.`,
       marketInfo: {
@@ -292,7 +292,7 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
   // Dynamic Popular Countries list synced with central store & admin overrides
   const popularCountries = useMemo(() => {
     const list = [
-      { name: "United States", code: "US", screenId: "usa", path: "/us-gold-price", fallbackSymbol: "$", fallbackRate: 139.13 },
+      { name: "United States", code: "US", screenId: "usa", path: "/us-gold-price", fallbackSymbol: "$", fallbackRate: 119.64 },
       { name: "United Arab Emirates", code: "AE", screenId: "uae", path: "/uae-gold-price", fallbackSymbol: "AED ", fallbackRate: 511.0 },
       { name: "Saudi Arabia", code: "SA", screenId: "saudi_arabia", path: "/saudi-arabia-gold-price", fallbackSymbol: "SAR ", fallbackRate: 521.8 },
       { name: "United Kingdom", code: "GB", screenId: "uk", path: "/united-kingdom-gold-price", fallbackSymbol: "£", fallbackRate: 108.4 },
@@ -328,7 +328,7 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
         ...item,
         currentPrice: formattedPrice,
         isUp: detail?.rates?.isUp ?? true,
-        changePct: detail?.rates?.changePct || "+0.35%",
+        changePct: detail?.rates?.changePct || "0.00%",
       };
     });
   }, [globalRatesMap, indiaRates, bangladeshRates]);
@@ -338,7 +338,7 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
   const activeRates = useMemo(() => {
     let raw24k = typeof syncedDetail?.rates?.["24k"] === "number" && syncedDetail.rates["24k"] > 0
       ? syncedDetail.rates["24k"]
-      : (config.rates["24k"] || 139.13);
+      : (config.rates["24k"] || 0);
 
     // Specific integration for India & Bangladesh if synced store is newer or active
     if (code === "IN" && !(typeof syncedDetail?.rates?.["24k"] === "number" && syncedDetail.rates["24k"] > 0) && indiaRates?.rates?.["24k"]?.pricePerGram) {
@@ -351,7 +351,7 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
       ? syncedDetail.rates.silver
       : (config.rates.silver || parseFloat((raw24k * 0.011).toFixed(2)));
 
-    const changePct = syncedDetail?.rates?.changePct || config.rates.changePct || "+0.32%";
+    const changePct = syncedDetail?.rates?.changePct || config.rates.changePct || "0.00%";
     const isUp = syncedDetail?.rates?.isUp !== undefined ? syncedDetail.rates.isUp : (config.rates.isUp ?? true);
 
     return {
@@ -392,7 +392,7 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
   const spotSilverOunce = activeRates.silver * 31.1034768;
 
   // Dynamic percentage and currency movements
-  const pctNum = Math.abs(parseFloat(activeRates.changePct.replace(/[^0-9.-]/g, "")) || 0.32);
+  const pctNum = Math.abs(parseFloat(activeRates.changePct.replace(/[^0-9.-]/g, "")) || 0);
   const spotGoldOunceChange = spotGoldOunce * (pctNum / 100);
 
   // Dynamic yesterday rate for India highlights & market summaries
@@ -634,76 +634,8 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
     );
   }, [config.code, config.name, config.currencyCode, config.currencySymbol, config.timeZone, activeRates]);
 
-  // JSON-LD Structured Data for Google Rich Results
-  const jsonLdData = useMemo(() => {
-    return {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "FinancialProduct",
-          "name": `Gold Price in ${countryName}`,
-          "description": `Current live retail and spot gold prices in ${countryName} per gram, ounce and tola in ${currencyCode}.`,
-          "provider": {
-            "@type": "FinancialService",
-            "name": config.marketInfo.exchange || "GoldMonitor Bullion Index",
-            "url": "https://goldmonitor.org"
-          },
-          "offers": {
-            "@type": "AggregateOffer",
-            "priceCurrency": currencyCode,
-            "lowPrice": ((code === "BD" ? activeRates["22k"] : activeRates["24k"]) * 0.99).toFixed(2),
-            "highPrice": ((code === "BD" ? activeRates["22k"] : activeRates["24k"]) * 1.01).toFixed(2),
-            "offerCount": code === "BD" ? "5" : "6",
-            "price": (code === "BD" ? activeRates["22k"] : activeRates["24k"]).toFixed(2),
-            "validFrom": new Date().toISOString().split("T")[0]
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://goldmonitor.org/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Countries",
-              "item": "https://goldmonitor.org/countries"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": countryName,
-              "item": config.canonicalUrl || `https://goldmonitor.org/${config.slug || `${code.toLowerCase()}-gold-price`}`
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": dynamicFaqs.map((faq) => ({
-            "@type": "Question",
-            "name": faq.question,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": faq.answer
-            }
-          }))
-        }
-      ]
-    };
-  }, [countryName, currencyCode, activeRates, config, code, dynamicFaqs]);
-
   return (
     <div className="bg-[#f8f9fc] dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-screen transition-colors duration-200">
-      {/* Dynamic SEO JSON-LD injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData).replace(/</g, "\\u003c") }}
-      />
-
       {/* Header Navbar */}
       <HeaderNavbar activeScreen={geoConfig?.screenId || "countries"} onNavigateToScreen={onNavigateToScreen} />
 
@@ -981,13 +913,18 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
                         ? "Today Gold Rate in Uae/Dubai"
                         : `Gold Price in ${countryName} (${currencyCode})`}
                     </h2>
-                    <span className="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      LIVE
+                    <span className={`px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold rounded-full border ${
+                      syncedDetail?.lastUpdatedFormatted
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                        : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                    }`}>
+                      {syncedDetail?.lastUpdatedFormatted ? "SYNCED RATE" : "REFERENCE RATE"}
                     </span>
                   </div>
                   <div className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-400 font-medium">
-                    Updated: {currentDateStr} {localTime}
+                    {syncedDetail?.lastUpdatedFormatted
+                      ? `Source updated: ${syncedDetail.lastUpdatedFormatted.replace(/\s*\(Manual Override\)\s*/gi, "").trim()}`
+                      : "Reference rate (source timestamp unavailable)"}
                   </div>
                 </div>
 
@@ -1043,19 +980,17 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
                         <thead>
                           <tr className="bg-slate-900 dark:bg-zinc-800 text-white font-bold border-b-2 border-amber-500">
                             {/* Flag / Category Column */}
-                            <th className="w-[30%] py-2 sm:py-2.5 px-1.5 sm:px-3 text-left font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
+                            <th className="w-[46%] py-2 sm:py-2.5 px-2 sm:px-3 text-left font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
                               <span className="inline-flex items-center gap-1.5">
                                 <CountryFlag code={code} className="w-5 h-3.5 rounded-2xs inline-block shadow-2xs" />
-                                <span className="hidden xs:inline text-[11px] sm:text-xs font-bold">Category</span>
+                                <span className="text-[11px] sm:text-xs font-bold">Category</span>
                               </span>
                             </th>
                             {/* Dynamic Unit Header */}
-                            <th className="w-[24%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
+                            <th className="w-[29%] py-2 sm:py-2.5 px-1 sm:px-3 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
                               {activeUnitConfig.headerLabel}
                             </th>
-                            <th className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">High</th>
-                            <th className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">Low</th>
-                            <th className="w-[16%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">Change</th>
+                            <th className="w-[25%] py-2 sm:py-2.5 px-2 sm:px-3 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">Indicative Change</th>
                           </tr>
                         </thead>
 
@@ -1092,8 +1027,6 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
                               const price = basePerGram * mult;
                               const changeFactor = (pctNum / 100) * (activeRates.isUp ? 1 : -1);
                               const change = price * changeFactor;
-                              const high = price + Math.abs(change);
-                              const low = price - Math.abs(change);
                               const dec = code === "BD" ? 0 : 2;
 
                               return (
@@ -1102,26 +1035,26 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
                                   className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/50 transition-colors"
                                 >
                                   {/* Purity Name */}
-                                  <td className="w-[30%] py-2 sm:py-2.5 px-1.5 sm:px-3 font-sans font-bold text-slate-900 dark:text-zinc-100 text-[11px] xs:text-xs sm:text-sm uppercase tracking-tight truncate leading-tight">
+                                  <td className="w-[46%] py-2 sm:py-2.5 px-2 sm:px-3 font-sans font-bold text-slate-900 dark:text-zinc-100 text-[11px] xs:text-xs sm:text-sm uppercase tracking-tight truncate leading-tight">
                                     {item.label}
                                   </td>
                                   {/* Main Price */}
-                                  <td className="w-[24%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-bold text-slate-950 dark:text-white font-sans text-xs xs:text-[13px] sm:text-base tracking-tight tabular-nums whitespace-nowrap">
+                                  <td className="w-[29%] py-2 sm:py-2.5 px-1 sm:px-3 text-right font-bold text-slate-950 dark:text-white font-sans text-xs xs:text-[13px] sm:text-base tracking-tight tabular-nums whitespace-nowrap">
                                     {formatVal(price, dec)}
                                   </td>
-                                  {/* High */}
-                                  <td className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-normal text-slate-600 dark:text-zinc-300 text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap">
-                                    {formatVal(high, dec)}
-                                  </td>
-                                  {/* Low */}
-                                  <td className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-normal text-slate-600 dark:text-zinc-300 text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap">
-                                    {formatVal(low, dec)}
-                                  </td>
-                                  {/* Change */}
-                                  <td className={`w-[16%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-semibold text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap ${
-                                    change >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                                  {/* Indicative Change */}
+                                  <td className={`w-[25%] py-2 sm:py-2.5 px-2 sm:px-3 text-right font-sans font-semibold text-[11px] xs:text-xs sm:text-sm tracking-tight tabular-nums whitespace-nowrap ${
+                                    pctNum === 0
+                                      ? "text-slate-500 dark:text-zinc-400"
+                                      : change >= 0
+                                      ? "text-emerald-600 dark:text-emerald-400"
+                                      : "text-rose-600 dark:text-rose-400"
                                   }`}>
-                                    {change >= 0 ? `+${formatVal(change, dec)}` : `-${formatVal(Math.abs(change), dec)}`}
+                                    {pctNum === 0
+                                      ? "—"
+                                      : change >= 0
+                                      ? `+${formatVal(change, dec)}`
+                                      : `-${formatVal(Math.abs(change), dec)}`}
                                   </td>
                                 </tr>
                               );
@@ -1130,6 +1063,9 @@ function StandardCountryGoldPricePage({ countryCode, onNavigateToScreen }: Count
                         </tbody>
                       </table>
                     </div>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                      Prices shown are reference benchmark rates in {currencyCode}. The change column displays an indicative daily percentage move, not a verified intraday high/low range. Actual retail jewelry prices vary with making charges, dealer spreads, and applicable local taxes.
+                    </p>
 
                     {/* Local Gold Measurement Conversion Guide (BD & IN SEO Safeguards) */}
                     {code === "BD" && (

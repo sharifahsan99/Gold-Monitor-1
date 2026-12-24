@@ -139,7 +139,7 @@ export function getSEOMetadata(props: SEOProps) {
         "url": DOMAIN,
         "potentialAction": {
           "@type": "SearchAction",
-          "target": `${DOMAIN}/gold-prices?q={search_term_string}`,
+          "target": `${DOMAIN}/?q={search_term_string}`,
           "query-input": "required name=search_term_string"
         }
       },
@@ -152,12 +152,6 @@ export function getSEOMetadata(props: SEOProps) {
             "position": 1,
             "name": "Home",
             "item": `${DOMAIN}/`
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Gold Prices Today",
-            "item": `${DOMAIN}/gold-prices`
           }
         ]
       }
@@ -245,10 +239,10 @@ export function getSEOMetadata(props: SEOProps) {
     const liveRates = liveEntry?.rates;
 
     if (seoConfig) {
-      const p24 = parseNum(liveRates?.["24k"] ?? (seoConfig.rates as any)?.p24k ?? (seoConfig.rates as any)?.["24k"], 75.32);
-      const p22 = parseNum(liveRates?.["22k"] ?? (seoConfig.rates as any)?.p22k ?? (seoConfig.rates as any)?.["22k"], (p24 * 22) / 24);
-      const p21 = parseNum(liveRates?.["21k"] ?? (seoConfig.rates as any)?.p21k ?? (seoConfig.rates as any)?.["21k"], (p24 * 21) / 24);
-      const p18 = parseNum(liveRates?.["18k"] ?? (seoConfig.rates as any)?.p18k ?? (seoConfig.rates as any)?.["18k"], (p24 * 18) / 24);
+      const p24 = parseNum(liveRates?.["24k"] ?? (seoConfig.rates as any)?.p24k ?? (seoConfig.rates as any)?.["24k"], 0);
+      const p22 = parseNum(liveRates?.["22k"] ?? (seoConfig.rates as any)?.p22k ?? (seoConfig.rates as any)?.["22k"], p24 > 0 ? (p24 * 22) / 24 : 0);
+      const p21 = parseNum(liveRates?.["21k"] ?? (seoConfig.rates as any)?.p21k ?? (seoConfig.rates as any)?.["21k"], p24 > 0 ? (p24 * 21) / 24 : 0);
+      const p18 = parseNum(liveRates?.["18k"] ?? (seoConfig.rates as any)?.p18k ?? (seoConfig.rates as any)?.["18k"], p24 > 0 ? (p24 * 18) / 24 : 0);
 
       cInfo = {
         name: seoConfig.name,
@@ -263,10 +257,10 @@ export function getSEOMetadata(props: SEOProps) {
       };
     } else {
       const geoEntry = SUPPORTED_COUNTRY_GEO_MAP[targetCode];
-      const p24 = parseNum(liveRates?.["24k"], 75.32);
-      const p22 = parseNum(liveRates?.["22k"], (p24 * 22) / 24);
-      const p21 = parseNum(liveRates?.["21k"], (p24 * 21) / 24);
-      const p18 = parseNum(liveRates?.["18k"], (p24 * 18) / 24);
+      const p24 = parseNum(liveRates?.["24k"], 0);
+      const p22 = parseNum(liveRates?.["22k"], p24 > 0 ? (p24 * 22) / 24 : 0);
+      const p21 = parseNum(liveRates?.["21k"], p24 > 0 ? (p24 * 21) / 24 : 0);
+      const p18 = parseNum(liveRates?.["18k"], p24 > 0 ? (p24 * 18) / 24 : 0);
       cInfo = {
         name: countryName || liveEntry?.name || geoEntry?.name || "Global",
         currency: liveEntry?.currencyCode || geoEntry?.currency || "USD",
@@ -280,23 +274,27 @@ export function getSEOMetadata(props: SEOProps) {
       };
     }
 
-    const countryDateStr = formatSeoDate(cInfo.timeZone);
     const cleanSym = (cInfo.symbol || "").trim();
+    const rawTimestamp =
+      typeof liveEntry?.lastUpdatedFormatted === "string"
+        ? liveEntry.lastUpdatedFormatted.replace(/\s*\(Manual Override\)\s*/gi, "").trim()
+        : "";
+    const syncedTimestamp = rawTimestamp.length > 0 ? rawTimestamp : undefined;
 
     if (seoConfig) {
       title = seoConfig.title;
       canonicalPath = seoConfig.canonicalUrl.replace("https://goldmonitor.org", "");
     } else {
       canonicalPath = getCountryCanonicalPath(targetCode, cInfo.name);
-      title = `Today Gold Price in ${cInfo.name} (24K, 22K, 18K) - Live Rates in ${cInfo.currency} | GoldMonitor`;
+      title = `Gold Price Today in ${cInfo.name} (${cInfo.currency}) | GoldMonitor`;
     }
 
-    if (targetCode === "BD") {
-      const vori22 = Math.round(cInfo.rate22k * 11.6638038).toLocaleString("en-US");
-      const gram22 = Math.round(cInfo.rate22k).toLocaleString("en-US");
-      description = `Updated ${countryDateStr}: আজকের স্বর্ণের দাম বাংলাদেশে ২২ ক্যারেট প্রতি ভরি ৳${vori22} ও প্রতি গ্রাম ৳${gram22} (BAJUS)। জানুন ২১ ও ১৮ ক্যারেট এবং সনাতন সোনার সর্বশেষ ভরি রেট।`;
+    if (seoConfig?.metaDescription) {
+      description = seoConfig.metaDescription;
+    } else if (syncedTimestamp && cInfo.rate24k > 0) {
+      description = `${cInfo.name} gold reference (${syncedTimestamp}): 24K ${cleanSym} ${formatSeoRate(cInfo.rate24k)}/g, 22K ${cleanSym} ${formatSeoRate(cInfo.rate22k)}/g & 18K ${cleanSym} ${formatSeoRate(cInfo.rate18k)}/g in ${cInfo.currency}.`;
     } else {
-      description = `Updated ${countryDateStr}: Today gold price in ${cInfo.name} is ${cleanSym} ${formatSeoRate(cInfo.rate24k)} (24K), ${cleanSym} ${formatSeoRate(cInfo.rate22k)} (22K), ${cleanSym} ${formatSeoRate(cInfo.rate21k)} (21K) & ${cleanSym} ${formatSeoRate(cInfo.rate18k)} (18K) per gram in ${cInfo.currency}.`;
+      description = `Check indicative 24K, 22K, 21K & 18K gold prices in ${cInfo.name} (${cInfo.currency}) per gram, tola & troy ounce. Reference spot rates exclude retail premiums.`;
     }
 
     if (kwData) {
@@ -343,7 +341,9 @@ export function getSEOMetadata(props: SEOProps) {
               "name": "সোনার দাম কত আজকে 2026 বাংলাদেশ? (Gold Price in Bangladesh Today - আজকের সোনার দাম)",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": `বাংলাদেশ জুয়েলার্স অ্যাসোসিয়েশন (BAJUS) এর সর্বশেষ নির্ধারিত রেট অনুযায়ী, বাংলাদেশে ২২ ক্যারেট সোনার দাম (22k gold price in bangladesh) প্রতি গ্রাম ৳ ${bdGram22} এবং প্রতি ভরি (১১.৬৬৪ গ্রাম) ৳ ${bdVori22}। বাজুস নির্ধারিত আজকের সোনার দাম ও লাইভ bajus gold price চার্ট নিয়মিত আপডেট করা হয়।`,
+                "text": cInfo.rate22k > 0
+                  ? `বাংলাদেশ জুয়েলার্স অ্যাসোসিয়েশন (BAJUS) এর রেফারেন্স রেট অনুযায়ী, বাংলাদেশে ২২ ক্যারেট সোনার দাম (22k gold price in bangladesh) প্রতি গ্রাম ৳ ${bdGram22} এবং প্রতি ভরি (১১.৬৬৪ গ্রাম) ৳ ${bdVori22}। প্রকৃত জুয়েলারি মূল্যে ভ্যাট ও কারিগর মজুরি যুক্ত হতে পারে।`
+                  : "বাংলাদেশে স্বর্ণের রেফারেন্স দর বাংলাদেশ জুয়েলার্স অ্যাসোসিয়েশন (BAJUS) নির্ধারিত হারের ওপর ভিত্তি করে ভরি ও গ্রাম প্রতি প্রদর্শিত হয়। প্রকৃত জুয়েলারি মূল্যে ভ্যাট ও কারিগর মজুরি যুক্ত হয়।",
               },
             },
             {
@@ -351,15 +351,17 @@ export function getSEOMetadata(props: SEOProps) {
               "name": "22 ক্যারেট স্বর্ণের দাম কত today 2026 বাংলাদেশ? (22 Carat Gold Price in Bangladesh)",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": `আজকের বাজার দর অনুযায়ী ২২ ক্যারেট স্বর্ণের দাম (22 carat gold price in bangladesh) প্রতি গ্রাম ৳ ${bdGram22}, প্রতি ভরি ৳ ${bdVori22} এবং প্রতি আনা সোনার দাম প্রায় ৳ ${bdAana22}। বাজুস অনুমোদিত ৯১৬ ক্যাডমিয়াম হলমার্কযুক্ত ২২ ক্যারেট স্বর্ণ অলংকার তৈরির জন্য সবচেয়ে জনপ্রিয়।`,
+                "text": cInfo.rate22k > 0
+                  ? `রেফারেন্স দর অনুযায়ী ২২ ক্যারেট স্বর্ণের দাম (22 carat gold price in bangladesh) প্রতি গ্রাম ৳ ${bdGram22}, প্রতি ভরি ৳ ${bdVori22} এবং প্রতি আনা সোনার দাম প্রায় ৳ ${bdAana22}। বাজুস অনুমোদিত ৯১৬ ক্যাডমিয়াম হলমার্কযুক্ত ২২ ক্যারেট স্বর্ণ অলংকার তৈরির জন্য সবচেয়ে জনপ্রিয়।`
+                  : "বাজুস অনুমোদিত ৯১৬ ক্যাডমিয়াম হলমার্কযুক্ত ২২ ক্যারেট স্বর্ণ বাংলাদেশে অলংকার তৈরির জন্য সবচেয়ে জনপ্রিয়। প্রতি ভরি ১১.৬৬৩৮ গ্রাম হিসাবে দাম নির্ধারিত হয়।",
               },
             },
             {
               "@type": "Question",
-              "name": "আজকের স্বর্ণের দাম অনুযায়ী স্বর্ণের দাম ভরি ও আনা কীভাবে হিসাব করা হয়?",
+              "name": "আজকের স্বর্ণের দাম অনুযায়ী স্বর্ণের দাম ভরি ও আনা কীভাবে হিসাব করা হয়?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "বাংলাদেশে প্রচলিত বাজুস নিয়ম অনুসারে: ১ ভরি = ১৬ আনা = ৯৬ রতি = ঠিক ১১.৬৬৪ গ্রাম (11.6638038 grams)। যেকোনো ক্যারেটের আজকের স্বর্ণের দাম প্রতি গ্রামকে ১১.৬৬৪ দিয়ে গুণ করলে আপনি স্বর্ণের দাম ভরি পেয়ে যাবেন এবং ভরিকে ১৬ দিয়ে ভাগ করলে প্রতি আনা সোনার দাম হিসাব করা যায়।",
+                "text": "বাংলাদেশে প্রচলিত বাজুস নিয়ম অনুসারে: ১ ভরি = ১৬ আনা = ৯৬ রতি = ঠিক ১১.৬৬৪ গ্রাম (11.6638038 grams)। যেকোনো ক্যারেটের প্রতি গ্রাম স্বর্ণের দামকে ১১.৬৬৪ দিয়ে গুণ করলে ভরির দর এবং ভরিকে ১৬ দিয়ে ভাগ করলে প্রতি আনা সোনার দাম হিসাব করা যায়।",
               },
             },
             {
@@ -367,7 +369,7 @@ export function getSEOMetadata(props: SEOProps) {
               "name": "বাজুস (BAJUS Gold Price) স্বর্ণের দাম কীভাবে নির্ধারণ করে এবং কেনার সময় কত ভ্যাট ও মজুরি লাগে?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "বাংলাদেশ জুয়েলার্স অ্যাসোসিয়েশন (BAJUS) আন্তর্জাতিক বুলিয়ন মার্কেট স্পট প্রাইস, ডলারের বিনিময় হার ও স্থানীয় বুলিয়ন মার্কেটের ওপর ভিত্তি করে বাজুস গোল্ড প্রাইস (bajus gold price) নির্ধারণ করে। স্বর্ণের গহনা ক্রয়ে সরকার নির্ধারিত ফিক্সড ভ্যাট এবং জুয়েলার্স ভেদে প্রতি গ্রামে ৩০০ থেকে ৫০০ টাকা কারিগর মজুরি যোগ হয়।",
+                "text": "বাংলাদেশ জুয়েলার্স অ্যাসোসিয়েশন (BAJUS) আন্তর্জাতিক বুলিয়ন মার্কেট স্পট প্রাইস, ডলারের বিনিময় হার ও স্থানীয় বুলিয়ন মার্কেটের ওপর ভিত্তি করে বাজুস গোল্ড প্রাইস নির্ধারণ করে। স্বর্ণের গহনা ক্রয়ে সরকারি ভ্যাট এবং জুয়েলার্স ভেদে কারিগর মজুরি যোগ হয়।",
               },
             },
           ]
@@ -378,7 +380,9 @@ export function getSEOMetadata(props: SEOProps) {
               "name": "What is today's 22K (916 Hallmark) gold rate in India per gram?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": `Today's 22K (916 Hallmark) gold rate in India is ₹ ${cInfo.rate22k.toLocaleString()} per gram (₹ ${(cInfo.rate22k * 10).toLocaleString()} per 10 grams), updated real-time with IBJA benchmark and MCX spot prices.`,
+                "text": cInfo.rate22k > 0
+                  ? `The reference 22K (916 Hallmark) gold rate in India is ₹ ${formatSeoRate(cInfo.rate22k)} per gram (₹ ${formatSeoRate(cInfo.rate22k * 10)} per 10 grams), excluding GST and making charges.`
+                  : "India 22K (916 Hallmark) gold prices are referenced in INR per gram and 10 grams based on IBJA and international spot benchmarks, excluding GST and making charges.",
               },
             },
             {
@@ -386,7 +390,9 @@ export function getSEOMetadata(props: SEOProps) {
               "name": "What is the price of 24 Karat pure gold in India today?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": `Today's 24 Karat 999 pure gold price in India is ₹ ${cInfo.rate24k.toLocaleString()} per gram (₹ ${(cInfo.rate24k * 10).toLocaleString()} per 10 grams).`,
+                "text": cInfo.rate24k > 0
+                  ? `The reference 24 Karat 999 pure gold price in India is ₹ ${formatSeoRate(cInfo.rate24k)} per gram (₹ ${formatSeoRate(cInfo.rate24k * 10)} per 10 grams), excluding applicable taxes and dealer premiums.`
+                  : "24 Karat 999 pure gold rates in India are quoted in INR per gram and 10 grams before retail premiums and applicable taxes.",
               },
             },
             {
@@ -406,42 +412,7 @@ export function getSEOMetadata(props: SEOProps) {
               },
             },
           ]
-        : customFaqs.length > 0
-        ? customFaqs
-        : [
-            {
-              "@type": "Question",
-              "name": `What is today's 22K gold rate in ${cInfo.name}?`,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": `Today's 22K gold rate in ${cInfo.name} is ${cleanSym} ${formatSeoRate(cInfo.rate22k)} per gram, updated real-time on GoldMonitor based on official bullion market quotes and spot exchange benchmarks.`,
-              },
-            },
-            {
-              "@type": "Question",
-              "name": `What is today's 24K pure gold price in ${cInfo.name}?`,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": `Today's 24K pure gold price in ${cInfo.name} is ${cleanSym} ${formatSeoRate(cInfo.rate24k)} per gram (${cleanSym} ${(cInfo.rate24k * 31.1035).toFixed(2)} per troy ounce).`,
-              },
-            },
-            {
-              "@type": "Question",
-              "name": `How is 24K gold purity calculated against 22K in ${cInfo.name}?`,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "24K gold is 99.9% pure gold, whereas 22K gold contains 91.67% pure gold mixed with alloys for durability. 22K price is calculated as (24K price * 22 / 24).",
-              },
-            },
-            {
-              "@type": "Question",
-              "name": "How many grams equal 1 Tola, Vori, or Troy Ounce?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "1 Tola (or Vori) equals 11.6638 grams, and 1 Troy Ounce equals exactly 31.1034768 grams.",
-              },
-            },
-          ];
+        : customFaqs;
 
     jsonLdSchemas = [
       {
@@ -469,11 +440,11 @@ export function getSEOMetadata(props: SEOProps) {
         "about": {
           "@type": "Thing",
           "name": `${cInfo.name} Gold Rates & Market Benchmark`,
-          "description": `Real-time gold bullion and jewelry price benchmark quotes in ${cInfo.name} denominated in ${cInfo.currency}.`,
+          "description": `Reference gold bullion and jewelry price benchmark data in ${cInfo.name} denominated in ${cInfo.currency}.`,
         },
         "mainEntity": {
           "@type": "Dataset",
-          "name": `Today's Gold Rates in ${cInfo.name} (${cInfo.currency})`,
+          "name": `Gold Reference Rates in ${cInfo.name} (${cInfo.currency})`,
           "dateModified": nowISO,
           "temporalCoverage": nowISO.split("T")[0],
           "description": targetCode === "BD"
@@ -504,11 +475,15 @@ export function getSEOMetadata(props: SEOProps) {
               ],
         },
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": countryFaqs,
-      },
+      ...(countryFaqs.length > 0
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": countryFaqs,
+            },
+          ]
+        : []),
       {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",

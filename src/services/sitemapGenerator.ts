@@ -333,18 +333,38 @@ ${xmlUrls}
  */
 export function generateRobotsTxt(): string {
   return `# GoldMonitor.org Production Robots.txt
+
 User-agent: *
 Allow: /
 
+# Allow static assets and media for full page rendering
+Allow: /assets/
+Allow: /*.js$
+Allow: /*.css$
+Allow: /*.png$
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.svg$
+Allow: /*.webp$
+Allow: /*.ico$
+
 # Exclude Administrative, Dynamic Query, and Temporary Routes
 Disallow: /admin/
+Disallow: /login
+Disallow: /dashboard
+Disallow: /analytics
+Disallow: /automation
+Disallow: /price_manager
+Disallow: /price-manager
+Disallow: /manual_price
+Disallow: /manual-price
 Disallow: /api/
 Disallow: /private/
 Disallow: /draft/
 Disallow: /temp/
 Disallow: /*?*
 
-# XML Sitemap Index
+# XML Sitemaps
 Sitemap: ${DOMAIN}/sitemap.xml
 `.trim();
 }

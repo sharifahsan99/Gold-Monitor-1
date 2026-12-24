@@ -119,7 +119,6 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
   // Auto-sync rates and news on mount
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Gold Price in USA Today - Live Gold Rates in USD";
 
     const fresh = fetchAndSyncGlobalCountryRates();
     setGlobalRatesMap(fresh);
@@ -279,8 +278,14 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
     });
   }, [globalRatesMap, indiaRates]);
 
-  // Compute live active rates for US directly from synchronized globalRatesMap
+  // Compute active reference rates for US directly from synchronized globalRatesMap
   const usRateDetail = globalRatesMap["US"];
+  const usSyncedTimestamp =
+    typeof usRateDetail?.lastUpdatedFormatted === "string"
+      ? usRateDetail.lastUpdatedFormatted.replace(/\s*\(Manual Override\)\s*/gi, "").trim() || null
+      : null;
+  const isSyncedRate = Boolean(usSyncedTimestamp && typeof usRateDetail?.rates?.["24k"] === "number" && usRateDetail.rates["24k"] > 0);
+
   const activeRates = useMemo(() => {
     const raw24k = typeof usRateDetail?.rates?.["24k"] === "number" && usRateDetail.rates["24k"] > 0
       ? usRateDetail.rates["24k"]
@@ -288,7 +293,9 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
     const rawSilver = typeof usRateDetail?.rates?.silver === "number" && usRateDetail.rates.silver > 0
       ? usRateDetail.rates.silver
       : 1.32;
-    const changePct = usRateDetail?.rates?.changePct ?? "+0.27%";
+    const changePct = typeof usRateDetail?.rates?.changePct === "string" && usRateDetail.rates.changePct.trim()
+      ? usRateDetail.rates.changePct.trim()
+      : "0.00%";
     const isUp = usRateDetail?.rates?.isUp !== undefined ? usRateDetail.rates.isUp : true;
 
     return {
@@ -311,35 +318,27 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
     };
   }, [usRateDetail]);
 
-  // Derived spot prices (Standard International: 1 Troy Ounce = 31.1034768 grams)
-  const spotGoldOunce = activeRates["24k"] * 31.1034768;
+  // Derived spot prices (Standard International: 1 Troy Ounce = 31.1034768 grams, 1 Tola = 11.6638038 grams)
+  const TROY_OZ_GRAMS = 31.1034768;
+  const TOLA_GRAMS = 11.6638038;
+  const spotGoldOunce = activeRates["24k"] * TROY_OZ_GRAMS;
   const goldFuturesOunce = spotGoldOunce * 1.0031;
-  const spotSilverOunce = activeRates.silver * 31.1034768;
+  const spotSilverOunce = activeRates.silver * TROY_OZ_GRAMS;
 
-  // Dynamic percentage and dollar changes
-  const pctNum = Math.abs(parseFloat(activeRates.changePct.replace(/[^0-9.-]/g, "")) || 0.27);
+  // Dynamic percentage and dollar changes (no invented fallback when absent)
+  const pctNum = Math.abs(parseFloat(activeRates.changePct.replace(/[^0-9.-]/g, "")) || 0);
   const spotGoldOunceChange = spotGoldOunce * (pctNum / 100);
   const spotGoldGramChange = activeRates["24k"] * (pctNum / 100);
+  const signedChangeLabel = pctNum > 0
+    ? `${activeRates.isUp ? "+" : "-"}${pctNum.toFixed(2)}%`
+    : "0.00%";
 
-  // Formatted date for United States highlights
-  const usHighlightsDate = useMemo(() => {
-    try {
-      const now = new Date();
-      return now.toLocaleDateString("en-US", {
-        timeZone: "America/New_York",
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      });
-    } catch {
-      return currentDateStr;
-    }
-  }, [currentDateStr]);
+  // Reference timestamp label for United States highlights (never claim browser load clock as feed update time)
+  const usHighlightsDate = usSyncedTimestamp || "the latest reference update";
 
-  // Dynamic Gold Performance / Ounce 24K table data for USA page (derived from chart reports & live US price)
+  // Dynamic Gold Performance / Ounce 24K table data for USA page (derived from chart reports & US rate)
   const usGoldPerformance = useMemo(() => {
-    return getUSPerformanceBenchmarks(activeRates["24k"], activeRates.isUp, pctNum || 0.27);
+    return getUSPerformanceBenchmarks(activeRates["24k"], activeRates.isUp, pctNum);
   }, [activeRates, pctNum, usHistoryLog]);
 
   const getHeroMult = (unit: string) => {
@@ -506,7 +505,7 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
   const faqs = [
     {
       q: "What is the price of 24K gold in the USA today?",
-      a: `Today, the spot price of 24K (99.9% pure) gold in the United States is $${activeRates["24k"].toFixed(2)} per gram, which is approximately $${spotGoldOunce.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per troy ounce. Spot prices update continuously during COMEX trading sessions.`,
+      a: `The reference international spot price of 24K (99.9% pure) gold in the United States is $${activeRates["24k"].toFixed(2)} per gram ($${spotGoldOunce.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per troy ounce, or $${(activeRates["24k"] * TOLA_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per tola). Verified live US retail dealer quotes are not connected; retail purchases include dealer premiums and applicable taxes.`,
     },
     {
       q: "What is the price of 1 ounce of 24K gold today?",
@@ -576,7 +575,7 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
                 Gold Price in USA Today
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 max-w-3xl leading-relaxed">
-                Live gold prices in the United States, including 24K, 22K, 21K and 18K gold prices per gram, ounce and tola in US Dollars (USD).
+                International spot gold reference prices in US Dollars (USD) for 24K, 22K, 21K, 18K &amp; 14K per gram, troy ounce, and tola — separated from retail dealer pricing.
               </p>
             </div>
           </div>
@@ -607,117 +606,147 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
           </div>
         </div>
 
-        {/* Top 6 Spot Rates Row */}
-        <section aria-label="Current Spot Rates by Karat" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-          
-          {/* Card 1: 24K Gold */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-              <Coins className="w-3.5 h-3.5" />
-              <span>24K Gold</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${activeRates["24k"].toFixed(2)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Gram</div>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.45%</span>
-            </div>
+        {/* International Spot Gold Price Cards */}
+        <section aria-label="International Spot Gold Price by Karat" className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
+              International Spot Gold Price (USD)
+            </h2>
+            <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full border ${
+              isSyncedRate
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+            }`}>
+              {isSyncedRate ? "SYNCED RATE" : "REFERENCE RATE"}
+            </span>
           </div>
 
-          {/* Card 2: 22K Gold */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-              <Coins className="w-3.5 h-3.5" />
-              <span>22K Gold</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${activeRates["22k"].toFixed(2)}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+            {/* Card 1: 24K Gold */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span>24K Gold</span>
               </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Gram</div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${activeRates["24k"].toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Gram (99.9%)</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${(activeRates["24k"] * TROY_OZ_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/oz · ${(activeRates["24k"] * TOLA_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/tola
+                </div>
+              </div>
+              <div className={`flex items-center gap-1 text-xs font-semibold ${activeRates.isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                <span className="text-[10px]">{pctNum === 0 ? "•" : activeRates.isUp ? "▲" : "▼"}</span>
+                <span>{signedChangeLabel}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.40%</span>
+
+            {/* Card 2: 22K Gold */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span>22K Gold</span>
+              </div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${activeRates["22k"].toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Gram (91.7%)</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${(activeRates["22k"] * TROY_OZ_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/oz · ${(activeRates["22k"] * TOLA_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/tola
+                </div>
+              </div>
+              <div className={`flex items-center gap-1 text-xs font-semibold ${activeRates.isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                <span className="text-[10px]">{pctNum === 0 ? "•" : activeRates.isUp ? "▲" : "▼"}</span>
+                <span>{signedChangeLabel}</span>
+              </div>
+            </div>
+
+            {/* Card 3: 21K Gold */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span>21K Gold</span>
+              </div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${activeRates["21k"].toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Gram (87.5%)</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${(activeRates["21k"] * TROY_OZ_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/oz
+                </div>
+              </div>
+              <div className={`flex items-center gap-1 text-xs font-semibold ${activeRates.isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                <span className="text-[10px]">{pctNum === 0 ? "•" : activeRates.isUp ? "▲" : "▼"}</span>
+                <span>{signedChangeLabel}</span>
+              </div>
+            </div>
+
+            {/* Card 4: 18K Gold */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span>18K Gold</span>
+              </div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${activeRates["18k"].toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Gram (75.0%)</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${(activeRates["18k"] * TROY_OZ_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/oz · ${(activeRates["18k"] * TOLA_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/tola
+                </div>
+              </div>
+              <div className={`flex items-center gap-1 text-xs font-semibold ${activeRates.isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                <span className="text-[10px]">{pctNum === 0 ? "•" : activeRates.isUp ? "▲" : "▼"}</span>
+                <span>{signedChangeLabel}</span>
+              </div>
+            </div>
+
+            {/* Card 5: 14K Gold */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span>14K Gold</span>
+              </div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${activeRates["14k"].toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Gram (58.3%)</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${(activeRates["14k"] * TROY_OZ_GRAMS).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/oz
+                </div>
+              </div>
+              <div className={`flex items-center gap-1 text-xs font-semibold ${activeRates.isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                <span className="text-[10px]">{pctNum === 0 ? "•" : activeRates.isUp ? "▲" : "▼"}</span>
+                <span>{signedChangeLabel}</span>
+              </div>
+            </div>
+
+            {/* Card 6: Silver */}
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-zinc-400">
+                <Layers className="w-3.5 h-3.5" />
+                <span>Silver</span>
+              </div>
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                  ${spotSilverOunce.toFixed(2)}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">Per Troy Ounce</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${activeRates.silver.toFixed(2)}/gram
+                </div>
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                Reference spot
+              </div>
             </div>
           </div>
-
-          {/* Card 3: 21K Gold */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-              <Coins className="w-3.5 h-3.5" />
-              <span>21K Gold</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${activeRates["21k"].toFixed(2)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Gram</div>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.42%</span>
-            </div>
-          </div>
-
-          {/* Card 4: 18K Gold */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-              <Coins className="w-3.5 h-3.5" />
-              <span>18K Gold</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${activeRates["18k"].toFixed(2)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Gram</div>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.38%</span>
-            </div>
-          </div>
-
-          {/* Card 5: 14K Gold */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-              <Coins className="w-3.5 h-3.5" />
-              <span>14K Gold</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${activeRates["14k"].toFixed(2)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Gram</div>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.35%</span>
-            </div>
-          </div>
-
-          {/* Card 6: Silver */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/90 dark:border-zinc-800 p-4 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-zinc-400">
-              <Layers className="w-3.5 h-3.5" />
-              <span>Silver</span>
-            </div>
-            <div className="my-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-                ${spotSilverOunce.toFixed(2)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Per Ounce</div>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="text-[10px]">▲</span>
-              <span>+0.35%</span>
-            </div>
-          </div>
-
         </section>
 
         {/* Main 2-Column Section */}
@@ -733,19 +762,22 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 pb-1 border-b border-slate-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white">
-                    Gold Price in United States (USD)
+                    USA Live Gold Rates per Ounce, Gram, Kilogram &amp; Tola
                   </h2>
-                  <span className="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    LIVE
+                  <span className={`px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold rounded-full border ${
+                    isSyncedRate
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                      : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                  }`}>
+                    {isSyncedRate ? "SYNCED RATE" : "REFERENCE RATE"}
                   </span>
                 </div>
                 <div className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-400 font-medium">
-                  Updated: {currentDateStr} {localTime}
+                  {usSyncedTimestamp ? `Source updated: ${usSyncedTimestamp}` : "Reference rate (source timestamp unavailable)"}
                 </div>
               </div>
 
-              {/* 4 Unit Tabs Bar: GRAM | OUNCE | KILOGRAM | TOLA (Website Palette: Gold & Charcoal/Slate) */}
+              {/* 4 Unit Tabs Bar: GRAM | OUNCE | KILOGRAM | TOLA */}
               <div className="grid grid-cols-4 gap-1 sm:gap-2">
                 {(["GRAM", "OUNCE", "KILOGRAM", "TOLA"] as const).map((unit) => {
                   const isActive = tableUnit === unit;
@@ -765,99 +797,89 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
                 })}
               </div>
 
-              {/* Styled Table Matching Screenshot (100% Width on Mobile, Zero Horizontal Scroll, Website Charcoal/Gold Header) */}
+              {/* Spot Rate Table (derived directly from activeRates; no invented High/Low columns) */}
               <div className="rounded-lg border border-slate-200/90 dark:border-zinc-800 overflow-hidden w-full">
                 <table className="w-full text-left border-collapse table-fixed">
-                  {/* Website Brand Header Bar (Deep Slate with Amber Border) */}
                   <thead>
                     <tr className="bg-slate-900 dark:bg-zinc-800 text-white font-bold border-b-2 border-amber-500">
-                      {/* Flag / Category Column */}
-                      <th className="w-[30%] py-2 sm:py-2.5 px-1.5 sm:px-3 text-left font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
+                      <th className="w-[44%] py-2 sm:py-2.5 px-2 sm:px-3 text-left font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
                         <span className="inline-flex items-center gap-1.5">
                           <CountryFlag code="US" className="w-5 h-3.5 rounded-2xs inline-block shadow-2xs" />
-                          <span className="hidden xs:inline text-[11px] sm:text-xs font-bold">Category</span>
+                          <span>Purity / Unit</span>
                         </span>
                       </th>
-                      {/* Dynamic Unit Header e.g. Gram/USD, Ounce/USD, Kilo/USD, Tola/USD */}
-                      <th className="w-[24%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
-                        {tableUnit === "GRAM" 
-                          ? "Gram/USD" 
-                          : tableUnit === "OUNCE" 
-                          ? "Ounce/USD" 
-                          : tableUnit === "KILOGRAM" 
-                          ? "Kilo/USD" 
-                          : "Tola/USD"}
+                      <th className="w-[30%] py-2 sm:py-2.5 px-1 sm:px-3 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
+                        {tableUnit === "GRAM"
+                          ? "Spot Gram/USD"
+                          : tableUnit === "OUNCE"
+                          ? "Spot Oz/USD"
+                          : tableUnit === "KILOGRAM"
+                          ? "Spot Kilo/USD"
+                          : "Spot Tola/USD"}
                       </th>
-                      <th className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">High</th>
-                      <th className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">Low</th>
-                      <th className="w-[16%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">Change</th>
+                      <th className="w-[26%] py-2 sm:py-2.5 px-2 sm:px-3 text-right font-extrabold text-white tracking-tight text-[11px] xs:text-xs sm:text-sm">
+                        Indicative Change
+                      </th>
                     </tr>
                   </thead>
 
-                  {/* Body Rows */}
                   <tbody className="divide-y divide-slate-200/80 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
                     {(() => {
-                      const mult = tableUnit === "GRAM" 
-                        ? 1 
-                        : tableUnit === "OUNCE" 
-                        ? 31.1034768 
-                        : tableUnit === "KILOGRAM" 
-                        ? 1000 
-                        : 11.6638038;
+                      const mult = tableUnit === "GRAM"
+                        ? 1
+                        : tableUnit === "OUNCE"
+                        ? TROY_OZ_GRAMS
+                        : tableUnit === "KILOGRAM"
+                        ? 1000
+                        : TOLA_GRAMS;
 
-                      const unitLabel = tableUnit === "GRAM" 
-                        ? "GRAM" 
-                        : tableUnit === "OUNCE" 
-                        ? "OUNCE" 
-                        : tableUnit === "KILOGRAM" 
-                        ? "KILOGRAM" 
-                        : "TOLA";
+                      const unitLabel = tableUnit === "GRAM"
+                        ? "1 GRAM"
+                        : tableUnit === "OUNCE"
+                        ? "1 TROY OZ"
+                        : tableUnit === "KILOGRAM"
+                        ? "1 KG"
+                        : "1 TOLA";
 
-                      // Clean concise rates directly matching the screenshot benchmark
-                      const baseItems = [
-                        { label: `1 ${unitLabel} GOLD 24K`, basePrice: 139.13, baseChange: 0.37 },
-                        { label: `${unitLabel} 22K`, basePrice: 127.72, baseChange: 0.34 },
-                        { label: `${unitLabel} 21K`, basePrice: 121.74, baseChange: 0.32 },
-                        { label: `${unitLabel} 18K`, basePrice: 104.35, baseChange: 0.28 },
-                        { label: `${unitLabel} 14K`, basePrice: 81.39, baseChange: 0.22 },
-                        { label: `${unitLabel} 10K`, basePrice: 58.02, baseChange: 0.15 },
-                        { label: `${unitLabel} 6K`, basePrice: 34.78, baseChange: 0.09 },
+                      const purityRows = [
+                        { label: `${unitLabel} GOLD 24K (99.9%)`, perGram: activeRates["24k"] },
+                        { label: `${unitLabel} GOLD 22K (91.7%)`, perGram: activeRates["22k"] },
+                        { label: `${unitLabel} GOLD 21K (87.5%)`, perGram: activeRates["21k"] },
+                        { label: `${unitLabel} GOLD 18K (75.0%)`, perGram: activeRates["18k"] },
+                        { label: `${unitLabel} GOLD 14K (58.3%)`, perGram: activeRates["14k"] },
+                        { label: `${unitLabel} GOLD 10K (41.7%)`, perGram: activeRates["10k"] },
+                        { label: `${unitLabel} GOLD 6K (25.0%)`, perGram: activeRates["6k"] },
                       ];
 
-                      const scaleFactor = activeRates["24k"] > 0 ? (activeRates["24k"] / 139.13) : 1;
+                      const changeFactor = (pctNum / 100) * (activeRates.isUp ? 1 : -1);
 
-                      return baseItems.map((item, idx) => {
-                        const price = item.basePrice * mult * scaleFactor;
-                        const change = item.baseChange * mult * scaleFactor;
-                        const high = price + change;
-                        const low = price - change;
+                      return purityRows.map((row, idx) => {
+                        const price = row.perGram * mult;
+                        const change = price * changeFactor;
 
                         return (
-                          <tr 
+                          <tr
                             key={idx}
                             className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/50 transition-colors"
                           >
-                            {/* Purity Name */}
-                            <td className="w-[30%] py-2 sm:py-2.5 px-1.5 sm:px-3 font-sans font-bold text-slate-900 dark:text-zinc-100 text-[11px] xs:text-xs sm:text-sm uppercase tracking-tight truncate leading-tight">
-                              {item.label}
+                            <td className="w-[44%] py-2 sm:py-2.5 px-2 sm:px-3 font-sans font-bold text-slate-900 dark:text-zinc-100 text-[11px] xs:text-xs sm:text-sm uppercase tracking-tight truncate leading-tight">
+                              {row.label}
                             </td>
-                            {/* Main Price */}
-                            <td className="w-[24%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-bold text-slate-950 dark:text-white font-sans text-xs xs:text-[13px] sm:text-base tracking-tight tabular-nums whitespace-nowrap">
-                              {price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            <td className="w-[30%] py-2 sm:py-2.5 px-1 sm:px-3 text-right font-bold text-slate-950 dark:text-white font-sans text-xs xs:text-[13px] sm:text-base tracking-tight tabular-nums whitespace-nowrap">
+                              ${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </td>
-                            {/* High */}
-                            <td className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-normal text-slate-600 dark:text-zinc-300 text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap">
-                              {high.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                            {/* Low */}
-                            <td className="w-[15%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-normal text-slate-600 dark:text-zinc-300 text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap">
-                              {low.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                            {/* Change */}
-                            <td className={`w-[16%] py-2 sm:py-2.5 px-0.5 sm:px-2 text-right font-sans font-semibold text-[10px] xs:text-[11.5px] sm:text-sm tracking-tight tabular-nums whitespace-nowrap ${
-                              change >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                            <td className={`w-[26%] py-2 sm:py-2.5 px-2 sm:px-3 text-right font-sans font-semibold text-[11px] xs:text-xs sm:text-sm tracking-tight tabular-nums whitespace-nowrap ${
+                              pctNum === 0
+                                ? "text-slate-500 dark:text-zinc-400"
+                                : change >= 0
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-rose-600 dark:text-rose-400"
                             }`}>
-                              {change >= 0 ? `+${change.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `-${Math.abs(change).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                              {pctNum === 0
+                                ? "—"
+                                : change >= 0
+                                ? `+$${change.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                                : `-$${Math.abs(change).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                             </td>
                           </tr>
                         );
@@ -866,6 +888,9 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
                   </tbody>
                 </table>
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                Spot values above reflect GoldMonitor&apos;s synchronized US reference rate converted by standard weight (1 troy oz = 31.1035 g; 1 tola = 11.6638 g). The change column shows an indicative daily percentage move, not a verified intraday high/low range.
+              </p>
 
             </div>
 
@@ -886,7 +911,7 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
                   }
                 >
                   <p className={!isHighlightsExpanded ? "mb-1.5" : ""}>
-                    The spot <strong className="font-semibold text-slate-800 dark:text-zinc-200">gold price per gram</strong> in the United States today, {usHighlightsDate}, stands at ${activeRates["24k"].toFixed(2)} for pure 24K bullion, with the spot gold ounce trading at ${spotGoldOunce.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, {activeRates.isUp ? "up" : "down"} by ${spotGoldOunceChange.toFixed(2)} ({pctNum.toFixed(2)}%) from yesterday’s benchmark rate. Investors tracking <strong className="font-semibold text-slate-800 dark:text-zinc-200">gold and silver prices today</strong> will note active trading volume across COMEX futures and spot bullion desks amidst treasury yields and US dollar shifts.
+                    The spot <strong className="font-semibold text-slate-800 dark:text-zinc-200">gold price per gram</strong> in the United States today, {usHighlightsDate}, stands at ${activeRates["24k"].toFixed(2)} for pure 24K bullion, with the spot gold ounce trading at ${spotGoldOunce.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, {activeRates.isUp ? "up" : "down"} by ${spotGoldOunceChange.toFixed(2)} ({pctNum.toFixed(2)}%) from yesterday’s benchmark rate. Investors tracking <strong className="font-semibold text-slate-800 dark:text-zinc-200">gold and silver prices today</strong> or checking the <strong className="font-semibold text-slate-800 dark:text-zinc-200">gold rate today washington</strong> will note active trading volume across COMEX futures and spot bullion desks amidst treasury yields and US dollar shifts.
                   </p>
                   <p className={!isHighlightsExpanded ? "mb-1.5" : ""}>
                     For fine jewelry buyers and retail collectors comparing popular karat purities, the current <strong className="font-semibold text-slate-800 dark:text-zinc-200">18k gold price per gram</strong> is ${activeRates["18k"].toFixed(2)}, while the widely popular <strong className="font-semibold text-slate-800 dark:text-zinc-200">14k gold price per gram</strong> stands at ${activeRates["14k"].toFixed(2)}. For everyday durable jewelry, the budget-friendly <strong className="font-semibold text-slate-800 dark:text-zinc-200">10k gold price per gram</strong> is trading at ${activeRates["10k"].toFixed(2)}, alongside 22K luxury jewelry at ${activeRates["22k"].toFixed(2)} per gram.
@@ -1711,11 +1736,11 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
             <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2 text-xs">
               <div className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800/60">
                 <span className="text-slate-500 dark:text-zinc-400 text-[11px] font-medium">Source:</span>
-                <span className="font-bold text-slate-800 dark:text-zinc-200 font-mono text-[11px]">COMEX / Spot Market</span>
+                <span className="font-bold text-slate-800 dark:text-zinc-200 font-mono text-[11px]">GoldMonitor Reference Spot (USD)</span>
               </div>
               <div className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800/60">
                 <span className="text-slate-500 dark:text-zinc-400 text-[11px] font-medium">Last Updated:</span>
-                <span className="font-bold text-slate-800 dark:text-zinc-200 font-mono text-[11px]">{currentDateStr}, {localTime}</span>
+                <span className="font-bold text-slate-800 dark:text-zinc-200 font-mono text-[11px]">{usSyncedTimestamp || "Timestamp unavailable"}</span>
               </div>
               <div className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800/60">
                 <span className="text-slate-500 dark:text-zinc-400 text-[11px] font-medium">Currency:</span>
@@ -1723,9 +1748,8 @@ export default function USGoldPricePage({ onNavigateToScreen }: USGoldPricePageP
               </div>
               <div className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800/60">
                 <span className="text-slate-500 dark:text-zinc-400 text-[11px] font-medium">Data Status:</span>
-                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Live / Updated
+                <span className={`inline-flex items-center gap-1.5 font-bold text-[11px] ${isSyncedRate ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                  {isSyncedRate ? "Synced Spot Rate" : "Reference Rate"}
                 </span>
               </div>
             </div>

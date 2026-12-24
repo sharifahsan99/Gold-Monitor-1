@@ -1,0 +1,6 @@
+{
+  "name": "GoldMonitor.org",
+  "description": "A global precious metals price intelligence platform and administrative suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

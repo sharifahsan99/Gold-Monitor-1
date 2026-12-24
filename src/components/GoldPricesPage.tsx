@@ -114,7 +114,6 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Today Gold Price - Live World Gold Rates & Calculator | GoldMonitor";
 
     const unsubscribeBd = subscribeToGoldPriceUpdates((updated) => {
       setBdSyncData(updated);
@@ -511,7 +510,7 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
       ? usSync.rates.silver
       : (usCfg?.rates?.silver || 1.32);
 
-    const changePct = usSync?.rates?.changePct || "+0.27%";
+    const changePct = usSync?.rates?.changePct || "0.00%";
     const isUp = usSync?.rates?.isUp !== undefined ? usSync.rates.isUp : true;
 
     // Standard International Conversion: 1 Troy Ounce = 31.1034768 grams
@@ -520,7 +519,7 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
     const spotTola = baseGram * 11.6638038;
     const spotKg = baseGram * 1000;
 
-    const pctNum = Math.abs(parseFloat(changePct.replace(/[^0-9.-]/g, "")) || 0.27);
+    const pctNum = Math.abs(parseFloat(changePct.replace(/[^0-9.-]/g, "")) || 0);
     const changeVal = spotOunce * (pctNum / 100);
     const dayLow = spotOunce * (1 - Math.max(0.0035, (pctNum / 100) * 1.2));
     const dayHigh = spotOunce * (1 + Math.max(0.0035, (pctNum / 100) * 1.2));
@@ -609,7 +608,7 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
       ? usSync.rates["14k"]
       : Number((p24k * (14 / 24)).toFixed(2));
 
-    const changePct = usSync?.rates?.changePct || usCfg?.rates?.changePct || "+0.27%";
+    const changePct = usSync?.rates?.changePct || usCfg?.rates?.changePct || "0.00%";
     const isUp = usSync?.rates?.isUp !== undefined ? usSync.rates.isUp : true;
 
     return {
@@ -762,7 +761,7 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
     const isUS = selectedCountryCode === "US";
     const usSync = globalRatesMap["US"];
 
-    const usChange = usSync?.rates?.changePct || "+0.27%";
+    const usChange = usSync?.rates?.changePct || "0.00%";
     const usIsUp = usSync?.rates?.isUp !== undefined ? usSync.rates.isUp : true;
 
     const p22Rate = (isUS && typeof usSync?.rates?.["22k"] === "number" && usSync.rates["22k"] > 0)
@@ -776,6 +775,11 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
       : (base24k * (18 / 24));
     const p14Rate = base24k * (14 / 24);
 
+    const countryChange = globalRatesMap[selectedCountryCode]?.rates?.changePct || "0.00%";
+    const countryIsUp = globalRatesMap[selectedCountryCode]?.rates?.isUp !== undefined
+      ? globalRatesMap[selectedCountryCode].rates.isUp
+      : true;
+
     const purities = [
       {
         purity: "24K (999)",
@@ -783,8 +787,8 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: base24k * 10,
         tola: base24k * 11.6638038,
         ounce: base24k * 31.1034768,
-        change: isUS ? usChange : "+0.45%",
-        isUp: isUS ? usIsUp : true
+        change: isUS ? usChange : countryChange,
+        isUp: isUS ? usIsUp : countryIsUp
       },
       {
         purity: "22K (916)",
@@ -792,8 +796,8 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: p22Rate * 10,
         tola: p22Rate * 11.6638038,
         ounce: p22Rate * 31.1034768,
-        change: isUS ? usChange : "+0.40%",
-        isUp: isUS ? usIsUp : true
+        change: isUS ? usChange : countryChange,
+        isUp: isUS ? usIsUp : countryIsUp
       },
       {
         purity: "21K (875)",
@@ -801,8 +805,8 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: p21Rate * 10,
         tola: p21Rate * 11.6638038,
         ounce: p21Rate * 31.1034768,
-        change: isUS ? usChange : "+0.42%",
-        isUp: isUS ? usIsUp : true
+        change: isUS ? usChange : countryChange,
+        isUp: isUS ? usIsUp : countryIsUp
       },
       {
         purity: "18K (750)",
@@ -810,8 +814,8 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: p18Rate * 10,
         tola: p18Rate * 11.6638038,
         ounce: p18Rate * 31.1034768,
-        change: isUS ? usChange : "+0.38%",
-        isUp: isUS ? usIsUp : true
+        change: isUS ? usChange : countryChange,
+        isUp: isUS ? usIsUp : countryIsUp
       },
       {
         purity: "14K (585)",
@@ -819,8 +823,8 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: p14Rate * 10,
         tola: p14Rate * 11.6638038,
         ounce: p14Rate * 31.1034768,
-        change: isUS ? usChange : "+0.32%",
-        isUp: isUS ? usIsUp : true
+        change: isUS ? usChange : countryChange,
+        isUp: isUS ? usIsUp : countryIsUp
       },
       {
         purity: "Silver (999)",
@@ -828,7 +832,7 @@ export default function GoldPricesPage({ onNavigateToScreen }: GoldPricesPagePro
         tenGram: baseSilver * 10,
         tola: baseSilver * 11.6638038,
         ounce: baseSilver * 31.1034768,
-        change: isUS ? "+0.35%" : "+0.35%",
+        change: "0.00%",
         isUp: true
       }
     ];

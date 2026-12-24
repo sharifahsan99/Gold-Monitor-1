@@ -1,0 +1,164 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'shariful0989@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidLiveRates(data) {
+      return data.keys().hasAll(['rates', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['rates', 'updatedBy', 'updatedAt'])
+        && data.rates is map
+        && data.rates.size() <= 80
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCountryHistory(data) {
+      return data.keys().hasAll(['history', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['history', 'updatedBy', 'updatedAt'])
+        && data.history is map
+        && data.history.size() <= 80
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'excerpt', 'content', 'category',
+          'author', 'authorUid', 'date', 'status', 'slug',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'excerpt', 'content', 'category',
+          'author', 'authorRole', 'authorUid', 'date', 'readTime',
+          'status', 'slug', 'imageUrl', 'imageAlt', 'imageCaption',
+          'imageTitle', 'imageDescription', 'badge', 'views',
+          'targetCountries', 'seo', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && data.excerpt is string && data.excerpt.size() <= 1000
+        && data.content is string && data.content.size() <= 200000
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 120
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 60
+        && data.status in ['published', 'draft', 'scheduled', 'trash']
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180 && data.slug.matches('^[a-z0-9\\-]+$')
+        && (!('authorRole' in data) || (data.authorRole is string && data.authorRole.size() <= 60))
+        && (!('readTime' in data) || (data.readTime is string && data.readTime.size() <= 50))
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 2000))
+        && (!('imageAlt' in data) || (data.imageAlt is string && data.imageAlt.size() <= 300))
+        && (!('imageCaption' in data) || (data.imageCaption is string && data.imageCaption.size() <= 500))
+        && (!('imageTitle' in data) || (data.imageTitle is string && data.imageTitle.size() <= 300))
+        && (!('imageDescription' in data) || (data.imageDescription is string && data.imageDescription.size() <= 1000))
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 60))
+        && (!('views' in data) || (data.views is number && data.views >= 0))
+        && (!('targetCountries' in data) || (data.targetCountries is list && data.targetCountries.size() <= 30 && (data.targetCountries.size() == 0 || data.targetCountries[0] is string)))
+        && (!('seo' in data) || (data.seo is map && data.seo.size() <= 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Read-only admin membership registry (prevents client self-escalation)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Public real-time site state (live gold prices & country history)
+    match /siteState/liveRates {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidLiveRates(incoming()) && isAdmin();
+      allow update: if isSignedIn()
+        && isValidLiveRates(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rates', 'updatedBy', 'updatedAt'])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /siteState/countryHistory {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidCountryHistory(incoming()) && isAdmin();
+      allow update: if isSignedIn()
+        && isValidCountryHistory(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['history', 'updatedBy', 'updatedAt'])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // News articles: published articles are public; drafts/trash & writes require verified admin
+    match /news/{articleId} {
+      allow get: if isValidId(articleId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(articleId)
+        && isValidNewsArticle(incoming())
+        && incoming().id == articleId
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(articleId)
+        && isValidNewsArticle(incoming())
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'excerpt', 'content', 'category', 'author', 'authorRole',
+          'date', 'readTime', 'status', 'slug', 'imageUrl', 'imageAlt',
+          'imageCaption', 'imageTitle', 'imageDescription', 'badge',
+          'views', 'targetCountries', 'seo', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(articleId) && isAdmin();
+    }
+
+    // Connection probe document remains denied to prevent unauthorized reads/writes
+    match /test/{docId} {
+      allow read, write: if false;
+    }
+  }
+}

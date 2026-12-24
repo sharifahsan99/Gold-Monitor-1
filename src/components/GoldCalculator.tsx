@@ -71,7 +71,6 @@ export default function GoldCalculator({ onNavigateToScreen }: GoldCalculatorPro
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Live Gold Calculator - Calculate Gold Price by Karat & Weight | GoldMonitor.org";
     
     const unsubscribeBd = subscribeToGoldPriceUpdates((data) => {
       setBdRates(data.rates);
@@ -121,7 +120,7 @@ export default function GoldCalculator({ onNavigateToScreen }: GoldCalculatorPro
     }
 
     const config = COUNTRY_SEO_CONFIGS[selectedCountryCode] || COUNTRY_SEO_CONFIGS["US"];
-    return (config.rates[pKey as keyof typeof config.rates] as number) || 75.32;
+    return (config.rates[pKey as keyof typeof config.rates] as number) || 0;
   }, [selectedCountryCode, purity, bdRates, indiaRates, globalRatesMap]);
 
   // Calculations

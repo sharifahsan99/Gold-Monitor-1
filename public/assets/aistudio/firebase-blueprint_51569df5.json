@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator role document stored under /admins/{uid}. Client writes are disallowed.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role assigned to the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "LiveRatesState": {
+      "title": "LiveRatesState",
+      "description": "Compact document storing live global gold and silver rates keyed by country code.",
+      "type": "object",
+      "properties": {
+        "rates": {
+          "type": "object",
+          "description": "Map of ISO country code (e.g., US, BD, IN, AE) to rate object."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who performed the last update."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last rate update."
+        }
+      },
+      "required": ["rates", "updatedBy", "updatedAt"]
+    },
+    "CountryHistoryState": {
+      "title": "CountryHistoryState",
+      "description": "Compact document storing historical daily 24K gold prices keyed by country code and ISO date.",
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "object",
+          "description": "Map of ISO country code to date->price numeric map."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who performed the last update."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last history update."
+        }
+      },
+      "required": ["history", "updatedBy", "updatedAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "GoldMonitor market news or analysis article. Only published articles are publicly readable.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique article document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Article headline."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Short article summary."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Sanitized article HTML content."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Article category label."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Author display name."
+        },
+        "authorRole": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Editorial role label."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who created the article."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display publication date string."
+        },
+        "readTime": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Estimated reading time label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft", "scheduled", "trash"],
+          "description": "Publication workflow status."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Canonical URL slug."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "External HTTPS or root-relative image URL (no large inline base64 blobs)."
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Image alt text."
+        },
+        "imageCaption": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Image caption."
+        },
+        "imageTitle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Image title."
+        },
+        "imageDescription": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Image description."
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional badge text."
+        },
+        "views": {
+          "type": "number",
+          "description": "View counter."
+        },
+        "targetCountries": {
+          "type": "array",
+          "description": "Bounded list of target ISO country codes (max 30)."
+        },
+        "seo": {
+          "type": "object",
+          "description": "Optional SEO metadata map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of article creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last article update."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "excerpt",
+        "content",
+        "category",
+        "author",
+        "authorUid",
+        "date",
+        "status",
+        "slug",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin membership registry."
+    },
+    "/siteState/liveRates": {
+      "schema": { "$ref": "#/entities/LiveRatesState" },
+      "description": "Single authoritative live gold rate map pushed in real time to all visitors."
+    },
+    "/siteState/countryHistory": {
+      "schema": { "$ref": "#/entities/CountryHistoryState" },
+      "description": "Single authoritative daily historical 24K rate map per country."
+    },
+    "/news/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Published news articles are publicly readable; drafts, scheduled, trash, and writes require verified admin."
+    }
+  }
+}

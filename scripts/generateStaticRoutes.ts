@@ -337,14 +337,24 @@ function main() {
     }
 
     const relPath = routePath.replace(/^\/+/, "");
-    // Write BOTH `<route>/index.html` AND `<route>.html` so GitHub Pages serves
-    // HTTP 200 OK directly for BOTH `/denmark-gold-price` and `/denmark-gold-price/`
-    // (avoiding GitHub Pages 301 redirects on non-trailing-slash URLs and 404s).
     const dirIndexPath = path.join(DIST_DIR, relPath, "index.html");
     const directHtmlPath = path.join(DIST_DIR, `${relPath}.html`);
 
-    safeWriteFile(dirIndexPath, rendered.html);
-    safeWriteFile(directHtmlPath, rendered.html);
+    // On GitHub Pages, if a directory `<route>/` exists, GitHub Pages checks it
+    // FIRST and sends a 301 redirect from `/<route>` -> `/<route>/` (ignoring `<route>.html`).
+    // To avoid 301 "Page with redirect" errors in Google Search Console:
+    //  - Trailing-slash canonicals (e.g. /about/, /gold-price-history/) -> ONLY `<route>/index.html`
+    //  - Non-trailing-slash canonicals (all countries, /news/<slug>, /calculator, etc.) -> ONLY `<route>.html`
+    //  - Parent folder `/news` (since `dist/news/<slug>.html` creates `dist/news/`) -> keep index.html so `/news/` never 404s
+    const canonicalEndsWithSlash = rendered.canonicalUrl === `${SITE_ORIGIN}${routePath}/`;
+    if (canonicalEndsWithSlash) {
+      safeWriteFile(dirIndexPath, rendered.html);
+    } else if (routePath === "/news") {
+      safeWriteFile(dirIndexPath, rendered.html);
+      safeWriteFile(directHtmlPath, rendered.html);
+    } else {
+      safeWriteFile(directHtmlPath, rendered.html);
+    }
     generatedCount += 1;
   }
 

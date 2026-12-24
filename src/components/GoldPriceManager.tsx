@@ -50,11 +50,11 @@ const getAllMonitoredCountries = (): CountryData[] => {
   Object.keys(COUNTRY_SEO_CONFIGS).forEach((code) => {
     const seo = COUNTRY_SEO_CONFIGS[code];
     if (!mapByCode[code]) {
-      const p24 = parseNumericRate((seo.rates as any)?.p24k || (seo.rates as any)?.["24k"] || 75.32);
-      const p22 = parseNumericRate((seo.rates as any)?.p22k || (seo.rates as any)?.["22k"] || (p24 * 22) / 24);
-      const p21 = parseNumericRate((seo.rates as any)?.p21k || (seo.rates as any)?.["21k"] || (p24 * 21) / 24);
-      const p18 = parseNumericRate((seo.rates as any)?.p18k || (seo.rates as any)?.["18k"] || (p24 * 18) / 24);
-      const silver = parseNumericRate((seo.rates as any)?.silver || 1.0);
+      const p24 = parseNumericRate((seo.rates as any)?.p24k || (seo.rates as any)?.["24k"] || 0);
+      const p22 = parseNumericRate((seo.rates as any)?.p22k || (seo.rates as any)?.["22k"] || (p24 > 0 ? (p24 * 22) / 24 : 0));
+      const p21 = parseNumericRate((seo.rates as any)?.p21k || (seo.rates as any)?.["21k"] || (p24 > 0 ? (p24 * 21) / 24 : 0));
+      const p18 = parseNumericRate((seo.rates as any)?.p18k || (seo.rates as any)?.["18k"] || (p24 > 0 ? (p24 * 18) / 24 : 0));
+      const silver = parseNumericRate((seo.rates as any)?.silver || 0);
 
       mapByCode[code] = {
         code: seo.code,
